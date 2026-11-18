@@ -65,7 +65,7 @@
   <ol>
     <li>Light your face from the front; avoid a bright window behind you.</li>
     <li>Sit at your normal distance (~50–70 cm) with the laptop on a stable surface.</li>
-    <li>Calibration runs full screen: follow 13 dots with your <b>eyes</b>, keep your head still.</li>
+    <li>Calibration runs full screen: <b>look at each dot, then click it</b>. Keep your head still. Take your time — dots wait for you.</li>
     <li>While tracking, <b>click where you are looking</b> to correct drift (it learns from clicks).</li>
   </ol>
   <div class="row">
@@ -271,7 +271,7 @@ function onResult(res, t) {
   blinkNow = m.blink > 0.5 || m.open < openRef * 0.55;
   const f = featureVector(m);
   if (!blinkNow) { recent.push({ t, f, m }); }
-  while (recent.length && t - recent[0].t > 400) recent.shift();
+  while (recent.length && t - recent[0].t > 700) recent.shift();
 
   if (collecting && !blinkNow) collecting.push({ f, m });
 
@@ -336,18 +336,27 @@ function line(x1, y1, x2, y2) { octx.beginPath(); octx.moveTo(x1, y1); octx.line
 function circle(x, y, r, fill = false) { octx.beginPath(); octx.arc(x, y, r, 0, Math.PI * 2); fill ? octx.fill() : octx.stroke(); }
 
 function drawTarget(now) {
-  const { x, y, t0, settle, collect } = target, e = now - t0;
-  if (e < settle) {
-    const u = e / settle;
-    octx.strokeStyle = '#e6ecef'; octx.lineWidth = 2; circle(x, y, 34 - 24 * u);
-    octx.fillStyle = '#e6ecef'; circle(x, y, 5, true);
+  const x = target.p[0] * W, y = target.p[1] * H;
+  target.x = x; target.y = y;
+  if (target.state === 'wait') {
+    const pulse = 0.5 + 0.5 * Math.sin((now - target.t0) / 260);
+    octx.strokeStyle = `rgba(230,236,239,${0.35 + 0.4 * pulse})`; octx.lineWidth = 2; circle(x, y, 22 + 8 * pulse);
+    octx.fillStyle = '#e6ecef'; circle(x, y, 10, true);
+    octx.fillStyle = '#0f1418'; circle(x, y, 2.5, true);
   } else {
-    const u = Math.min(1, (e - settle) / collect);
-    octx.fillStyle = '#4fc3a1'; circle(x, y, 9, true);
+    const u = Math.min(1, (now - target.t1) / HOLD_MS);
+    octx.fillStyle = '#4fc3a1'; circle(x, y, 10, true);
     octx.strokeStyle = '#4fc3a1'; octx.lineWidth = 3;
-    octx.beginPath(); octx.arc(x, y, 16, -Math.PI / 2, -Math.PI / 2 + u * Math.PI * 2); octx.stroke();
+    octx.beginPath(); octx.arc(x, y, 18, -Math.PI / 2, -Math.PI / 2 + u * Math.PI * 2); octx.stroke();
     octx.fillStyle = '#0f1418'; circle(x, y, 2.5, true);
   }
+  // progress + hint, placed away from the dot
+  const ty = target.p[1] > 0.5 ? 34 : H - 26;
+  octx.textAlign = 'center'; octx.font = '14px system-ui';
+  octx.fillStyle = '#93a4b0';
+  octx.fillText(`${target.label} — look at the dot, then click it · Esc to cancel`, W / 2, ty);
+  if (target.hint && now - target.hintT < 2500) { octx.fillStyle = '#f2b84b'; octx.fillText(target.hint, W / 2, ty + (ty < H / 2 ? 22 : -22)); }
+  octx.textAlign = 'start';
 }
 
 function drawValidation() {
@@ -423,8 +432,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function promptCalibration() {
   mode = 'idle';
   showMsg(`<h2>Calibration</h2>
-    <p>13 dots will appear one at a time. <b>Look at the centre of each dot</b> until it turns green and the ring completes. Keep your head still and just move your eyes.</p>
-    <p>After that, 5 check dots measure accuracy (~35 s total).</p>
+    <p>13 dots appear one at a time. For each one: <b>look at the centre of the dot, then click it</b>, and keep looking until the green ring completes (half a second). The next dot only appears after you click — no time limit.</p>
+    <p>Keep your head still and move only your eyes. After that, 5 check dots (same way) measure accuracy.</p>
     <div class="row"><button class="primary" id="goCal">Start calibration (full screen)</button>${model ? '<button id="skipCal">Cancel</button>' : ''}</div>`);
   $('goCal').onclick = () => runCalibration();
   if ($('skipCal')) $('skipCal').onclick = () => { hideMsg(); mode = 'track'; };
@@ -435,14 +444,34 @@ async function goFullscreen() {
   await sleep(500); // let resize settle
 }
 
-async function collectAt(p, settle, collect) {
-  target = { x: p[0] * W, y: p[1] * H, t0: performance.now(), settle, collect };
-  await sleep(settle);
-  collecting = [];
-  target.t0 = performance.now() - settle;
-  await sleep(collect);
-  const got = collecting; collecting = null;
-  return got;
+// Click-driven sample collection: the dot waits until the user clicks it.
+// Frames from just before the click (eyes are on the dot while aiming) plus a short
+// hold after the click are used. Esc resolves the wait with null (abort).
+const HOLD_MS = 500, PRE_MS = 450, HIT_PX = 45, MIN_FRAMES = 8;
+let clickWaiter = null;
+ov.addEventListener('pointerdown', (ev) => { if (clickWaiter) { const r = clickWaiter; clickWaiter = null; r(ev); } });
+
+async function collectAt(p, label) {
+  target = { p, x: p[0] * W, y: p[1] * H, state: 'wait', t0: performance.now(), label, hint: '', hintT: 0 };
+  for (;;) {
+    const ev = await new Promise((res) => { clickWaiter = res; });
+    if (!ev || abortFlag) return [];
+    const x = p[0] * W, y = p[1] * H;
+    if (Math.hypot(ev.clientX - x, ev.clientY - y) > HIT_PX) {
+      target.hint = 'Click on the dot itself'; target.hintT = performance.now(); continue;
+    }
+    const now = performance.now();
+    const pre = recent.filter((r) => now - r.t <= PRE_MS).map((r) => ({ f: r.f, m: r.m }));
+    target.state = 'hold'; target.t1 = now;
+    collecting = [];
+    await sleep(HOLD_MS);
+    const got = pre.concat(collecting); collecting = null;
+    if (abortFlag) return [];
+    if (got.length >= MIN_FRAMES) return got;
+    target.state = 'wait'; target.t0 = performance.now();
+    target.hint = 'Eyes not detected (blink or face lost) — look at the dot and click again';
+    target.hintT = performance.now();
+  }
 }
 
 async function runCalibration() {
@@ -453,8 +482,8 @@ async function runCalibration() {
   await sleep(400);
   for (let gi = 0; gi < pts.length; gi++) {
     if (abortFlag) return abortRun();
-    let got = await collectAt(pts[gi], 900, 1100);
-    if (got.length < 8 && !abortFlag) got = await collectAt(pts[gi], 700, 1300); // retry once
+    const got = await collectAt(pts[gi], `Calibration ${gi + 1} / ${pts.length}`);
+    if (abortFlag) return abortRun();
     for (const s of got) { samples.push({ f: featureVector(s.m), y: pts[gi], g: gi }); refs.push(s.m); }
   }
   target = null;
@@ -479,7 +508,8 @@ async function runValidation(afterCalib = false) {
   await sleep(300);
   for (const p of pts) {
     if (abortFlag) return abortRun();
-    const got = await collectAt(p, 850, 1000);
+    const got = await collectAt(p, `Accuracy check ${res.length + 1} / ${pts.length}`);
+    if (abortFlag) return abortRun();
     if (!got.length) { res.push({ p, mean: null, errPx: NaN, precPx: NaN }); continue; }
     const preds = got.map((s) => predict(model, featureVector(s.m)));
     const mean = [preds.reduce((a, q) => a + q[0], 0) / preds.length, preds.reduce((a, q) => a + q[1], 0) / preds.length];
@@ -594,7 +624,10 @@ window.gazeTracker = {
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range') return;
   const k = e.key.toLowerCase();
-  if (k === 'escape') { if (mode === 'calib' || mode === 'valid') abortFlag = true; return; }
+  if (k === 'escape') {
+    if (mode === 'calib' || mode === 'valid') { abortFlag = true; if (clickWaiter) { const r = clickWaiter; clickWaiter = null; r(null); } }
+    return;
+  }
   if (!landmarker || mode === 'calib' || mode === 'valid') return;
   if (k === 'c') promptCalibration();
   else if (k === 'v') runValidation(false);
