@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gaze Tracker — webcam eye gaze on screen</title>
+<style>
+  :root {
+    --bg: #0f1418; --panel: rgba(22, 29, 35, 0.92); --line: #2c3a45; --ink: #e6ecef;
+    --dim: #93a4b0; --accent: #4fc3a1; --warn: #f2b84b; --bad: #ef6f6c; --gaze: #ff4d6d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  canvas#heat, canvas#overlay { position: fixed; inset: 0; }
+  canvas#overlay { cursor: crosshair; }
+  video#cam { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px 18px; backdrop-filter: blur(6px); }
+  .center { left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 560px; width: calc(100% - 32px); }
+  .hidden { display: none !important; }
+  h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: .3px; }
+  h2 { margin: 0 0 8px; font-size: 18px; }
+  p { margin: 6px 0; color: var(--dim); }
+  ol { margin: 8px 0 14px; padding-left: 20px; color: var(--dim); }
+  li { margin: 3px 0; }
+  b { color: var(--ink); }
+  button { font: inherit; color: var(--ink); background: #22303a; border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0d1f19; border-color: var(--accent); font-weight: 700; padding: 10px 18px; }
+  button.on { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  #hud { right: 14px; top: 14px; width: 288px; padding: 12px; font-size: 13px; }
+  #hud canvas { display: block; width: 100%; border-radius: 6px; background: #000; }
+  #eyes { margin-top: 6px; }
+  #stats { margin-top: 8px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: pre-line; }
+  #warn { margin-top: 6px; color: var(--warn); min-height: 1em; }
+  #hud .row button { padding: 5px 9px; font-size: 12px; }
+  label { color: var(--dim); display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  input[type=range] { flex: 1; }
+  .keys { margin-top: 8px; font-size: 11.5px; color: var(--dim); }
+  kbd { font: 11px ui-monospace, monospace; background: #22303a; border: 1px solid var(--line);
+    border-radius: 4px; padding: 0 4px; color: var(--ink); }
+  #loadStatus { margin-top: 10px; color: var(--dim); min-height: 1.2em; }
+  #loadStatus.err { color: var(--bad); }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  td, th { padding: 3px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+  td:first-child, th:first-child { text-align: left; }
+  .big { font-size: 28px; font-weight: 700; color: var(--ink); }
+  .ok { color: var(--accent); } .meh { color: var(--warn); } .badc { color: var(--bad); }
+  #hudToggle { position: fixed; right: 14px; top: 14px; padding: 5px 9px; font-size: 12px; }
+</style>
+</head>
+<body>
+<canvas id="heat"></canvas>
+<canvas id="overlay"></canvas>
+<video id="cam" playsinline muted></video>
+
+<div id="intro" class="panel center">
+  <h1>Gaze Tracker</h1>
+  <p>Estimates where you are looking on the screen from your laptop webcam and plots it live.
+     Everything runs inside this browser tab — no video is uploaded anywhere.</p>
+  <ol>
+    <li>Light your face from the front; avoid a bright window behind you.</li>
+    <li>Sit at your normal distance (~50–70 cm) with the laptop on a stable surface.</li>
+    <li>Calibration runs full screen: follow 13 dots with your <b>eyes</b>, keep your head still.</li>
+    <li>While tracking, <b>click where you are looking</b> to correct drift (it learns from clicks).</li>
+  </ol>
+  <div class="row">
+    <button id="btnStart" class="primary">Start camera</button>
+    <button id="btnLoad" class="hidden">Use last calibration</button>
+  </div>
+  <div id="loadStatus"></div>
+</div>
+
+<div id="msg" class="panel center hidden"></div>
+
+<button id="hudToggle" class="hidden">Panel</button>
+<div id="hud" class="panel hidden">
+  <canvas id="preview" width="512" height="288"></canvas>
+  <canvas id="eyes" width="512" height="120"></canvas>
+  <div id="stats"></div>
+  <div id="warn"></div>
+  <div class="row">
+    <button id="bCal">Calibrate</button>
+    <button id="bVal">Validate</button>
+    <button id="bFull">Fullscreen</button>
+    <button id="bPause">Pause</button>
+  </div>
+  <div class="row">
+    <button id="bDot" class="on">Dot</button>
+    <button id="bTrail" class="on">Trail</button>
+    <button id="bHeat" class="on">Heatmap</button>
+    <button id="bGrid">Grid</button>
+    <button id="bReset">Clear</button>
+    <button id="bCsv">CSV</button>
+  </div>
+  <label>Smoothing <input type="range" id="smooth" min="0" max="100" value="55" /></label>
+  <label><input type="checkbox" id="learn" checked /> Learn from clicks</label>
+  <div class="keys">
+    <kbd>C</kbd> calibrate · <kbd>V</kbd> validate · <kbd>F</kbd> fullscreen · <kbd>Space</kbd> pause ·
+    <kbd>D</kbd> dot · <kbd>T</kbd> trail · <kbd>H</kbd> heatmap · <kbd>G</kbd> grid ·
+    <kbd>R</kbd> clear · <kbd>S</kbd> CSV · <kbd>P</kbd> hide panel · <kbd>Esc</kbd> abort
+  </div>
+</div>
+
+<script type="module">
+import {
+  measure, featureVector, averageVectors, fitModel, refit, predict, OneEuro,
+  CALIB_POINTS, VALID_POINTS, shuffled,
+} from './core.js';
+
+const MP_VER = '1.2.3';
+const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const STORE_KEY = 'gaze-tracker-calibration-v1';
+
+const $ = (id) => document.getElementById(id);
+const video = $('cam'), ov = $('overlay'), heatC = $('heat');
+const octx = ov.getContext('2d'), hctx = heatC.getContext('2d');
+const pctx = $('preview').getContext('2d'), ectx = $('eyes').getContext('2d');
+
+// ---------------- state ----------------
+let landmarker = null, delegate = '';
+let W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
+let mode = 'idle';              // idle | calib | valid | track
+let paused = false, abortFlag = false;
+let model = null, calibSamples = [], clickSamples = [], calibRef = null;
+let last = null;                // last measurement
+let recent = [];                // [{t, f, m}] last ~400 ms
+let target = null;              // {x, y, t0, phase, settle, collect}
+let collecting = null;          // array during collection
+let gaze = null, rawGaze = null, blinkNow = false;
+const trail = [];
+const log = [];
+let validation = null;          // results to draw
+let show = { dot: true, trail: true, heat: true, grid: false, hud: true };
+let fpsT = performance.now(), fpsN = 0, fps = 0;
+const fx = new OneEuro(), fy = new OneEuro();
+const medBuf = [];
+const ripples = [];
+
+// ---------------- canvas sizing & heatmap ----------------
+const CELL = 8;
+let gw, gh, heat, heatImgC, heatImgCtx, heatMax = 0, heatDirty = false;
+const LUT = buildLUT();
+const KR = 5, KS = 2.6; // kernel radius (cells) & sigma
+const KERNEL = (() => { const k = []; for (let y = -KR; y <= KR; y++) for (let x = -KR; x <= KR; x++) k.push([x, y, Math.exp(-(x * x + y * y) / (2 * KS * KS))]); return k; })();
+
+function buildLUT() {
+  // transparent -> blue -> cyan -> green -> yellow -> red
+  const stops = [[0, 0, 0, 255, 0], [0.15, 0, 120, 255, 90], [0.35, 0, 220, 200, 140], [0.55, 80, 230, 80, 170], [0.75, 255, 220, 0, 200], [1, 255, 40, 40, 230]];
+  const lut = new Uint8ClampedArray(256 * 4);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255;
+    let k = 0; while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
+    const a = stops[k], b = stops[k + 1], u = (t - a[0]) / (b[0] - a[0]);
+    for (let c = 0; c < 4; c++) lut[i * 4 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * u;
+  }
+  return lut;
+}
+
+function resize() {
+  W = innerWidth; H = innerHeight; dpr = devicePixelRatio || 1;
+  for (const c of [ov, heatC]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; }
+  octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gw = Math.ceil(W / CELL); gh = Math.ceil(H / CELL);
+  heat = new Float32Array(gw * gh); heatMax = 0;
+  heatImgC = document.createElement('canvas'); heatImgC.width = gw; heatImgC.height = gh;
+  heatImgCtx = heatImgC.getContext('2d');
+  hctx.clearRect(0, 0, W, H);
+}
+addEventListener('resize', resize);
+resize();
+
+function addHeat(x, y, w) {
+  const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+  for (const [dx, dy, k] of KERNEL) {
+    const gx = cx + dx, gy = cy + dy;
+    if (gx < 0 || gy < 0 || gx >= gw || gy >= gh) continue;
+    const i = gy * gw + gx; heat[i] += k * w; if (heat[i] > heatMax) heatMax = heat[i];
+  }
+  heatDirty = true;
+}
+function renderHeat() {
+  hctx.clearRect(0, 0, W, H);
+  if (!show.heat || heatMax <= 0) return;
+  const img = heatImgCtx.createImageData(gw, gh), d = img.data;
+  for (let i = 0; i < heat.length; i++) {
+    const v = Math.min(255, Math.round(Math.sqrt(heat[i] / heatMax) * 255)) * 4;
+    d[i * 4] = LUT[v]; d[i * 4 + 1] = LUT[v + 1]; d[i * 4 + 2] = LUT[v + 2]; d[i * 4 + 3] = LUT[v + 3];
+  }
+  heatImgCtx.putImageData(img, 0, 0);
+  hctx.imageSmoothingEnabled = true;
+  hctx.drawImage(heatImgC, 0, 0, gw * CELL, gh * CELL);
+}
+setInterval(() => { if (heatDirty) { heatDirty = false; renderHeat(); } }, 150);
+
+// ---------------- startup ----------------
+const status = (t, err = false) => { const s = $('loadStatus'); s.textContent = t; s.className = err ? 'err' : ''; };
+
+try { if (localStorage.getItem(STORE_KEY)) $('btnLoad').classList.remove('hidden'); } catch {}
+
+$('btnStart').onclick = () => start(false);
+$('btnLoad').onclick = () => start(true);
+
+async function start(useSaved) {
+  $('btnStart').disabled = $('btnLoad').disabled = true;
+  try {
+    status('Requesting camera…');
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false,
+    });
+    video.srcObject = stream;
+    await video.play();
+    status('Loading face & iris model (≈4 MB, first time only)…');
+    const { FaceLandmarker, FilesetResolver } = await import(`${MP_URL}/vision_bundle.mjs`);
+    const fileset = await FilesetResolver.forVisionTasks(`${MP_URL}/wasm`);
+    const opts = (d) => ({
+      baseOptions: { modelAssetPath: MODEL_URL, delegate: d }, runningMode: 'VIDEO', numFaces: 1,
+      outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true,
+      minFaceDetectionConfidence: 0.5, minFacePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+    });
+    try { landmarker = await FaceLandmarker.createFromOptions(fileset, opts('GPU')); delegate = 'GPU'; }
+    catch (e) { console.warn('GPU delegate failed, using CPU', e); landmarker = await FaceLandmarker.createFromOptions(fileset, opts('CPU')); delegate = 'CPU'; }
+  } catch (e) {
+    console.error(e);
+    const name = e && e.name;
+    status(name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in the address bar and reload.'
+      : name === 'NotFoundError' ? 'No webcam found.'
+      : 'Could not start: ' + (e.message || e) + ' (the model loads from jsdelivr.net and storage.googleapis.com — check your network/proxy).', true);
+    $('btnStart').disabled = $('btnLoad').disabled = false;
+    return;
+  }
+  $('intro').classList.add('hidden');
+  setHud(true);
+  requestAnimationFrame(loop);
+  if (useSaved && loadModel()) { mode = 'track'; toast('Loaded last calibration. Click where you look to fine-tune, or press C to recalibrate.'); }
+  else promptCalibration();
+}
+
+// ---------------- main loop ----------------
+let lastVT = -1;
+function loop() {
+  requestAnimationFrame(loop);
+  if (landmarker && video.readyState >= 2 && video.currentTime !== lastVT) {
+    lastVT = video.currentTime;
+    const now = performance.now();
+    let res;
+    try { res = landmarker.detectForVideo(video, now); } catch (e) { console.error(e); return; }
+    onResult(res, now);
+    fpsN++;
+    if (now - fpsT > 1000) { fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now; }
+  }
+  draw();
+}
+
+function onResult(res, t) {
+  const lm = res.faceLandmarks && res.faceLandmarks[0];
+  const bs = res.faceBlendshapes && res.faceBlendshapes[0] && res.faceBlendshapes[0].categories;
+  const mat = res.facialTransformationMatrixes && res.facialTransformationMatrixes[0] && res.facialTransformationMatrixes[0].data;
+  const m = lm ? measure(lm, video.videoWidth, video.videoHeight, bs, mat) : null;
+  last = m ? { m, lm, t } : null;
+  drawPreview(lm, m);
+  if (!m) { blinkNow = false; return; }
+
+  const openRef = calibRef ? calibRef.open : 0.28;
+  blinkNow = m.blink > 0.5 || m.open < openRef * 0.55;
+  const f = featureVector(m);
+  if (!blinkNow) { recent.push({ t, f, m }); }
+  while (recent.length && t - recent[0].t > 400) recent.shift();
+
+  if (collecting && !blinkNow) collecting.push({ f, m });
+
+  if (mode === 'track' && model && !paused && !blinkNow) {
+    const p = predict(model, f);
+    let x = p[0] * W, y = p[1] * H;
+    medBuf.push([x, y]); if (medBuf.length > 3) medBuf.shift();
+    const xs = medBuf.map((q) => q[0]).sort((a, b) => a - b), ys = medBuf.map((q) => q[1]).sort((a, b) => a - b);
+    x = xs[xs.length >> 1]; y = ys[ys.length >> 1];
+    rawGaze = [x, y];
+    const s = +$('smooth').value / 100;
+    fx.minCutoff = fy.minCutoff = 0.05 + 4 * (1 - s) ** 2;
+    fx.beta = fy.beta = 0.0008 + 0.02 * (1 - s) ** 2;
+    const gx = Math.max(0, Math.min(W, fx.filter(x, t))), gy = Math.max(0, Math.min(H, fy.filter(y, t)));
+    gaze = [gx, gy];
+    trail.push({ x: gx, y: gy, t }); while (trail.length && t - trail[0].t > 1500) trail.shift();
+    addHeat(gx, gy, 1);
+    if (log.length < 200000) log.push([Math.round(t), gx.toFixed(1), gy.toFixed(1), x.toFixed(1), y.toFixed(1), W, H]);
+  }
+}
+
+// ---------------- drawing ----------------
+function draw() {
+  octx.clearRect(0, 0, W, H);
+  const now = performance.now();
+
+  if (show.grid && mode === 'track' && gaze) {
+    const cw = W / 3, ch = H / 3, ci = Math.min(2, Math.floor(gaze[0] / cw)), cj = Math.min(2, Math.floor(gaze[1] / ch));
+    octx.strokeStyle = 'rgba(147,164,176,.35)'; octx.lineWidth = 1;
+    for (let i = 1; i < 3; i++) { line(i * cw, 0, i * cw, H); line(0, i * ch, W, i * ch); }
+    octx.fillStyle = 'rgba(79,195,161,.16)'; octx.fillRect(ci * cw, cj * ch, cw, ch);
+  }
+
+  if (mode === 'track' && show.trail && trail.length > 1) {
+    octx.lineCap = 'round'; octx.lineJoin = 'round';
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1], b = trail[i], age = (now - b.t) / 1500;
+      octx.strokeStyle = `rgba(255,77,109,${0.55 * (1 - age)})`; octx.lineWidth = 3 * (1 - age) + 1;
+      line(a.x, a.y, b.x, b.y);
+    }
+  }
+
+  if (mode === 'track' && show.dot && gaze) {
+    const [x, y] = gaze;
+    octx.globalAlpha = blinkNow ? 0.35 : 1;
+    octx.fillStyle = 'rgba(255,77,109,.18)'; circle(x, y, 34, true);
+    octx.strokeStyle = '#ff4d6d'; octx.lineWidth = 2.5; circle(x, y, 20);
+    octx.fillStyle = '#ff4d6d'; circle(x, y, 4, true);
+    octx.globalAlpha = 1;
+  }
+
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const r = ripples[i], a = (now - r.t) / 600;
+    if (a > 1) { ripples.splice(i, 1); continue; }
+    octx.strokeStyle = `rgba(79,195,161,${1 - a})`; octx.lineWidth = 2; circle(r.x, r.y, 10 + 40 * a);
+  }
+
+  if (target) drawTarget(now);
+  if (validation && mode !== 'valid') drawValidation();
+}
+function line(x1, y1, x2, y2) { octx.beginPath(); octx.moveTo(x1, y1); octx.lineTo(x2, y2); octx.stroke(); }
+function circle(x, y, r, fill = false) { octx.beginPath(); octx.arc(x, y, r, 0, Math.PI * 2); fill ? octx.fill() : octx.stroke(); }
+
+function drawTarget(now) {
+  const { x, y, t0, settle, collect } = target, e = now - t0;
+  if (e < settle) {
+    const u = e / settle;
+    octx.strokeStyle = '#e6ecef'; octx.lineWidth = 2; circle(x, y, 34 - 24 * u);
+    octx.fillStyle = '#e6ecef'; circle(x, y, 5, true);
+  } else {
+    const u = Math.min(1, (e - settle) / collect);
+    octx.fillStyle = '#4fc3a1'; circle(x, y, 9, true);
+    octx.strokeStyle = '#4fc3a1'; octx.lineWidth = 3;
+    octx.beginPath(); octx.arc(x, y, 16, -Math.PI / 2, -Math.PI / 2 + u * Math.PI * 2); octx.stroke();
+    octx.fillStyle = '#0f1418'; circle(x, y, 2.5, true);
+  }
+}
+
+function drawValidation() {
+  for (const v of validation.points) {
+    const tx = v.p[0] * W, ty = v.p[1] * H;
+    octx.strokeStyle = '#e6ecef'; octx.lineWidth = 1.5; circle(tx, ty, 8);
+    if (!v.mean) continue;
+    const mx = v.mean[0] * W, my = v.mean[1] * H;
+    octx.fillStyle = 'rgba(255,77,109,.18)'; circle(mx, my, Math.max(4, v.precPx), true);
+    octx.strokeStyle = '#ff4d6d'; line(tx, ty, mx, my);
+    octx.fillStyle = '#ff4d6d'; circle(mx, my, 3.5, true);
+    octx.fillStyle = '#e6ecef'; octx.font = '12px system-ui'; octx.fillText(`${Math.round(v.errPx)} px`, tx + 12, ty - 10);
+  }
+}
+
+function drawPreview(lm, m) {
+  const cw = pctx.canvas.width, ch = pctx.canvas.height;
+  if (!show.hud) return;
+  pctx.save(); pctx.translate(cw, 0); pctx.scale(-1, 1);
+  pctx.drawImage(video, 0, 0, cw, ch);
+  if (lm) {
+    pctx.fillStyle = '#4fc3a1';
+    for (const i of [33, 133, 159, 145, 362, 263, 386, 374, 1]) { pctx.beginPath(); pctx.arc(lm[i].x * cw, lm[i].y * ch, 3, 0, 7); pctx.fill(); }
+    pctx.fillStyle = '#ff4d6d';
+    for (const i of [468, 473]) { pctx.beginPath(); pctx.arc(lm[i].x * cw, lm[i].y * ch, 3.5, 0, 7); pctx.fill(); }
+  }
+  pctx.restore();
+  if (calibRef && m) { // head position box vs calibration
+    const by = (calibRef.fy + 0.5) * ch;
+    const bw = calibRef.scale * cw * 2.2;
+    pctx.strokeStyle = 'rgba(242,184,75,.8)'; pctx.setLineDash([5, 4]); pctx.lineWidth = 2;
+    pctx.strokeRect(cw - (calibRef.fx + 0.5) * cw - bw / 2, by - bw / 2, bw, bw); pctx.setLineDash([]);
+  }
+  // eye crops (mirrored so they match the preview)
+  const ew = ectx.canvas.width, eh = ectx.canvas.height;
+  ectx.fillStyle = '#000'; ectx.fillRect(0, 0, ew, eh);
+  if (m) {
+    const slots = [m.L, m.R]; // L appears on the left of a mirrored image
+    slots.forEach((e, k) => {
+      const sw = e.w * 1.7, sh = sw * (eh / (ew / 2));
+      const sx = e.cx - sw / 2, sy = e.cy - sh / 2;
+      ectx.save(); ectx.translate(k * ew / 2 + ew / 2, 0); ectx.scale(-1, 1);
+      ectx.drawImage(video, sx, sy, sw, sh, 0, 0, ew / 2 - 2, eh);
+      ectx.fillStyle = '#ff4d6d';
+      const px = (e.ix - sx) / sw * (ew / 2 - 2), py = (e.iy - sy) / sh * eh;
+      ectx.beginPath(); ectx.arc(px, py, 4, 0, 7); ectx.fill();
+      ectx.restore();
+    });
+  }
+  // stats & warnings
+  const lines = [
+    `${fps.toFixed(0)} fps · ${delegate} · ${video.videoWidth}×${video.videoHeight}`,
+    `mode: ${paused ? 'paused' : mode}${model ? ` · model CV ≈ ${Math.round(model.cvErrPx)} px` : ' · not calibrated'}`,
+    model ? `calib samples ${calibSamples.length} · click samples ${clickSamples.length}` : '',
+    validation && validation.meanErr != null ? `validation: ${Math.round(validation.meanErr)} px mean error` : '',
+  ].filter(Boolean);
+  $('stats').textContent = lines.join('\n');
+  let w = '';
+  if (!lm) w = 'No face detected — face the camera, improve lighting.';
+  else if (blinkNow) w = 'Eyes closed / blink';
+  else if (calibRef && m) {
+    const r = m.scale / calibRef.scale;
+    if (r < 0.88) w = 'You moved back — move closer, or recalibrate.';
+    else if (r > 1.12) w = 'You moved closer — move back, or recalibrate.';
+    else if (Math.hypot(m.fx - calibRef.fx, m.fy - calibRef.fy) > 0.08) w = 'Head shifted from calibration position (yellow box).';
+  }
+  $('warn').textContent = w;
+}
+
+// ---------------- calibration / validation ----------------
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function promptCalibration() {
+  mode = 'idle';
+  showMsg(`<h2>Calibration</h2>
+    <p>13 dots will appear one at a time. <b>Look at the centre of each dot</b> until it turns green and the ring completes. Keep your head still and just move your eyes.</p>
+    <p>After that, 5 check dots measure accuracy (~35 s total).</p>
+    <div class="row"><button class="primary" id="goCal">Start calibration (full screen)</button>${model ? '<button id="skipCal">Cancel</button>' : ''}</div>`);
+  $('goCal').onclick = () => runCalibration();
+  if ($('skipCal')) $('skipCal').onclick = () => { hideMsg(); mode = 'track'; };
+}
+
+async function goFullscreen() {
+  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch {}
+  await sleep(500); // let resize settle
+}
+
+async function collectAt(p, settle, collect) {
+  target = { x: p[0] * W, y: p[1] * H, t0: performance.now(), settle, collect };
+  await sleep(settle);
+  collecting = [];
+  target.t0 = performance.now() - settle;
+  await sleep(collect);
+  const got = collecting; collecting = null;
+  return got;
+}
+
+async function runCalibration() {
+  hideMsg(); mode = 'calib'; setHud(false); validation = null; abortFlag = false;
+  await goFullscreen();
+  const pts = shuffled(CALIB_POINTS);
+  const samples = [], refs = [];
+  await sleep(400);
+  for (let gi = 0; gi < pts.length; gi++) {
+    if (abortFlag) return abortRun();
+    let got = await collectAt(pts[gi], 900, 1100);
+    if (got.length < 8 && !abortFlag) got = await collectAt(pts[gi], 700, 1300); // retry once
+    for (const s of got) { samples.push({ f: featureVector(s.m), y: pts[gi], g: gi }); refs.push(s.m); }
+  }
+  target = null;
+  if (samples.length < 60) { mode = 'idle'; showMsg(`<h2>Calibration failed</h2><p>Too few usable frames (${samples.length}). Check that your face is visible and well lit.</p><div class="row"><button class="primary" id="again">Try again</button></div>`); $('again').onclick = runCalibration; return; }
+  try { model = fitModel(samples, [W, H]); }
+  catch (e) { mode = 'idle'; showMsg(`<h2>Calibration failed</h2><p>${e.message}</p><div class="row"><button class="primary" id="again">Try again</button></div>`); $('again').onclick = runCalibration; return; }
+  calibSamples = samples; clickSamples = [];
+  calibRef = {
+    open: median(refs.map((m) => m.open)), scale: median(refs.map((m) => m.scale)),
+    fx: median(refs.map((m) => m.fx)), fy: median(refs.map((m) => m.fy)),
+  };
+  saveModel();
+  fx.reset(); fy.reset(); medBuf.length = 0;
+  await runValidation(true);
+}
+
+async function runValidation(afterCalib = false) {
+  if (!model) return promptCalibration();
+  hideMsg(); mode = 'valid'; setHud(false); abortFlag = false;
+  if (!afterCalib) await goFullscreen();
+  const pts = shuffled(VALID_POINTS), res = [];
+  await sleep(300);
+  for (const p of pts) {
+    if (abortFlag) return abortRun();
+    const got = await collectAt(p, 850, 1000);
+    if (!got.length) { res.push({ p, mean: null, errPx: NaN, precPx: NaN }); continue; }
+    const preds = got.map((s) => predict(model, featureVector(s.m)));
+    const mean = [preds.reduce((a, q) => a + q[0], 0) / preds.length, preds.reduce((a, q) => a + q[1], 0) / preds.length];
+    const errPx = Math.hypot((mean[0] - p[0]) * W, (mean[1] - p[1]) * H);
+    const precPx = Math.sqrt(preds.reduce((a, q) => a + ((q[0] - mean[0]) * W) ** 2 + ((q[1] - mean[1]) * H) ** 2, 0) / preds.length);
+    res.push({ p, mean, errPx, precPx });
+  }
+  target = null;
+  const ok = res.filter((r) => r.mean);
+  const meanErr = ok.length ? ok.reduce((a, r) => a + r.errPx, 0) / ok.length : NaN;
+  const meanPrec = ok.length ? ok.reduce((a, r) => a + r.precPx, 0) / ok.length : NaN;
+  validation = { points: res, meanErr, meanPrec };
+  const diag = Math.hypot(W, H), pct = meanErr / diag * 100;
+  const cls = pct < 6 ? 'ok' : pct < 11 ? 'meh' : 'badc';
+  const verdict = pct < 6 ? 'Good — fine for region-level gaze (e.g. which part of a dashboard).' : pct < 11 ? 'Fair — usable for quadrants / large areas. Recalibrating with better light may help.' : 'Poor — recalibrate: light your face, keep head still, look at dot centres.';
+  showMsg(`<h2>Accuracy check</h2>
+    <div class="big ${cls}">${Math.round(meanErr)} px</div>
+    <p>mean error (${pct.toFixed(1)}% of screen diagonal) · jitter ±${Math.round(meanPrec)} px · calibration CV ${Math.round(model.cvErrPx)} px</p>
+    <p>${verdict}</p>
+    <p>White circles = check dots, red = where the tracker thought you looked.</p>
+    <div class="row"><button class="primary" id="goTrack">Start tracking</button><button id="reCal">Recalibrate</button></div>`);
+  mode = 'idle';
+  $('goTrack').onclick = () => { hideMsg(); validation = null; mode = 'track'; setHud(true); };
+  $('hudToggle').classList.add('hidden');
+  $('reCal').onclick = runCalibration;
+}
+
+function abortRun() {
+  target = null; collecting = null;
+  mode = model ? 'track' : 'idle'; setHud(true);
+  if (!model) promptCalibration();
+}
+
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+
+// ---------------- persistence ----------------
+function saveModel() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ model, calibRef, savedAt: Date.now() })); } catch {}
+}
+function loadModel() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (!d || !d.model) return false;
+    model = d.model; calibRef = d.calibRef; calibSamples = []; clickSamples = [];
+    return true;
+  } catch { return false; }
+}
+
+// ---------------- click learning ----------------
+ov.addEventListener('pointerdown', (ev) => {
+  if (mode !== 'track' || !model || !$('learn').checked) return;
+  const now = performance.now();
+  const fr = recent.filter((r) => now - r.t < 250);
+  if (fr.length < 2) return;
+  const f = averageVectors(fr.map((r) => r.f));
+  const y = [ev.clientX / W, ev.clientY / H];
+  clickSamples.push({ f, y, w: Math.max(4, calibSamples.length / 40) });
+  if (clickSamples.length > 60) clickSamples.shift();
+  const base = calibSamples.length ? calibSamples : [];
+  // If calibration came from storage (no raw samples), weight clicks into an offset correction instead.
+  if (base.length) model = refit(model, [...base, ...clickSamples]);
+  else {
+    const p = predict(model, f);
+    model.b = [model.b[0] + 0.5 * (y[0] - p[0]), model.b[1] + 0.5 * (y[1] - p[1])];
+  }
+  ripples.push({ x: ev.clientX, y: ev.clientY, t: now });
+});
+
+// ---------------- UI ----------------
+function showMsg(html) { const m = $('msg'); m.innerHTML = html; m.classList.remove('hidden'); }
+function hideMsg() { $('msg').classList.add('hidden'); }
+function toast(t) { showMsg(`<p>${t}</p><div class="row"><button class="primary" id="okT">OK</button></div>`); $('okT').onclick = hideMsg; }
+function setHud(v) {
+  show.hud = v;
+  $('hud').classList.toggle('hidden', !v);
+  $('hudToggle').classList.toggle('hidden', v || mode === 'calib' || mode === 'valid' || !landmarker);
+}
+$('hudToggle').onclick = () => setHud(true);
+
+function toggle(key, btn) { show[key] = !show[key]; if (btn) $(btn).classList.toggle('on', show[key]); if (key === 'heat') renderHeat(); }
+$('bDot').onclick = () => toggle('dot', 'bDot');
+$('bTrail').onclick = () => toggle('trail', 'bTrail');
+$('bHeat').onclick = () => toggle('heat', 'bHeat');
+$('bGrid').onclick = () => toggle('grid', 'bGrid');
+$('bReset').onclick = clearAll;
+$('bCsv').onclick = exportCsv;
+$('bCal').onclick = promptCalibration;
+$('bVal').onclick = () => runValidation(false);
+$('bFull').onclick = toggleFullscreen;
+$('bPause').onclick = togglePause;
+
+function clearAll() { heat.fill(0); heatMax = 0; renderHeat(); trail.length = 0; log.length = 0; }
+function togglePause() { paused = !paused; $('bPause').textContent = paused ? 'Resume' : 'Pause'; $('bPause').classList.toggle('on', paused); }
+async function toggleFullscreen() { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch {} }
+
+function exportCsv() {
+  if (!log.length) { toast('No gaze data yet — start tracking first.'); return; }
+  const head = 't_ms,gaze_x_px,gaze_y_px,raw_x_px,raw_y_px,viewport_w,viewport_h\n';
+  const blob = new Blob([head + log.map((r) => r.join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `gaze-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// Read-only hook for scripting / debugging from the console.
+window.gazeTracker = {
+  state: () => ({ mode, paused, gaze, rawGaze, target, model, viewport: [W, H], validation }),
+  log: () => log.slice(),
+};
+
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range') return;
+  const k = e.key.toLowerCase();
+  if (k === 'escape') { if (mode === 'calib' || mode === 'valid') abortFlag = true; return; }
+  if (!landmarker || mode === 'calib' || mode === 'valid') return;
+  if (k === 'c') promptCalibration();
+  else if (k === 'v') runValidation(false);
+  else if (k === 'f') toggleFullscreen();
+  else if (k === ' ') { e.preventDefault(); togglePause(); }
+  else if (k === 'd') toggle('dot', 'bDot');
+  else if (k === 't') toggle('trail', 'bTrail');
+  else if (k === 'h') toggle('heat', 'bHeat');
+  else if (k === 'g') toggle('grid', 'bGrid');
+  else if (k === 'r') clearAll();
+  else if (k === 's') exportCsv();
+  else if (k === 'p') setHud(!show.hud);
+});
+</script>
+</body>
+</html>
