@@ -1,0 +1,56 @@
+# Build FaceTag Android APK and publish to GitHub Release "facetag-apk". dibuat oleh hayuatma
+name: FaceTag APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'facetag-android/**'
+      - 'facetag/models/**'
+      - '.github/workflows/facetag-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Copy ONNX models into assets
+        run: |
+          mkdir -p facetag-android/app/src/main/assets
+          cp facetag/models/det_500m.onnx facetag/models/w600k_mbf.onnx facetag-android/app/src/main/assets/
+
+      - name: Build release APK
+        working-directory: facetag-android
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          cp facetag-android/app/build/outputs/apk/release/app-release.apk FaceTag.apk
+          ls -la FaceTag.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FaceTag-apk
+          path: FaceTag.apk
+
+      - name: Publish to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view facetag-apk >/dev/null 2>&1 || gh release create facetag-apk --title "FaceTag APK" --notes "APK FaceTag (deteksi wajah + tag nama, multithread native). Dibangun otomatis oleh GitHub Actions. Dibuat oleh hayuatma."
+          gh release upload facetag-apk FaceTag.apk --clobber
+          gh release edit facetag-apk --notes "APK FaceTag build #${{ github.run_number }} (commit ${GITHUB_SHA::7}). Deteksi wajah + tag nama, multithread native (ONNX Runtime). Dibuat oleh hayuatma."

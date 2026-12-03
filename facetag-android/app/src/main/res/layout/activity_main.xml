@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/preview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:implementationMode="compatible"
+        app:scaleType="fillCenter" />
+
+    <com.hayuatma.facetag.OverlayView
+        android:id="@+id/overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <TextView
+        android:id="@+id/stat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="#66000000"
+        android:padding="10dp"
+        android:text="FaceTag · memuat…"
+        android:textColor="#DDFFFFFF"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="#88000000"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="10dp">
+
+        <Button android:id="@+id/btnPeople" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="👥" android:textSize="22sp" />
+        <Button android:id="@+id/btnFlip" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="🔄" android:textSize="22sp" />
+        <Button android:id="@+id/btnEnroll"
+            android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1.6"
+            android:backgroundTint="#3AA0FF" android:text="+ Daftar\nwajah"
+            android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
+        <Button android:id="@+id/btnPhoto" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="🖼️" android:textSize="22sp" />
+        <Button android:id="@+id/btnSettings" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="⚙️" android:textSize="22sp" />
+    </LinearLayout>
+</FrameLayout>
