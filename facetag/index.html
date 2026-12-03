@@ -8,6 +8,15 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script>
+// Enable cross-origin isolation (multi-thread WASM) via service worker on GitHub Pages
+if ('serviceWorker' in navigator && !window.crossOriginIsolated) {
+  navigator.serviceWorker.register('sw.js').then(r => {
+    if (navigator.serviceWorker.controller) return; // controlled but not isolated: give up, run single-thread
+    if (!sessionStorage.getItem('ft-coi')) { sessionStorage.setItem('ft-coi', 1); navigator.serviceWorker.ready.then(() => location.reload()); }
+  }).catch(() => {});
+}
+</script>
 <style>
   :root{--bg:#0b0f14;--panel:#141b24;--line:#243040;--tx:#e8eef5;--mut:#8a9bb0;--ok:#2fd27a;--unk:#ffb020;--acc:#3aa0ff;--bad:#ff5a5a}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -77,6 +86,7 @@
   <img id="thumb" alt="">
   <div class="row"><input type="text" id="nameIn" placeholder="Nama (mis. Budi – Operator)" list="nameList" autocomplete="off"></div>
   <datalist id="nameList"></datalist>
+  <p class="muted" id="enrollWarn" style="color:#ffb020"></p>
   <p class="muted">Nama yang sudah ada akan ditambah sampelnya. Daftarkan 3–5 sampel per orang (sudut &amp; cahaya berbeda) agar lebih akurat.</p>
   <div class="row"><button id="cancelEnroll">Batal</button><button id="saveEnroll" style="background:var(--acc);border:0">Simpan</button></div>
 </div>
@@ -93,46 +103,124 @@
 <!-- Settings sheet -->
 <div class="sheet" id="setSheet">
   <h2>Pengaturan</h2>
-  <label class="muted">Ambang kecocokan: <b id="thrV"></b> (kecil = lebih ketat)</label>
-  <input type="range" id="thr" min="0.30" max="0.70" step="0.01">
+  <label class="muted">Ambang kemiripan: <b id="thrV"></b> (besar = lebih ketat, lebih sedikit salah nama)</label>
+  <input type="range" id="thr" min="0.25" max="0.65" step="0.01">
   <label class="muted">Ukuran input detektor: <b id="szV"></b> (besar = wajah jauh terdeteksi, lebih lambat)</label>
-  <input type="range" id="sz" min="0" max="3" step="1">
-  <label class="row muted" style="justify-content:flex-start"><input type="checkbox" id="showDist" style="flex:0"> Tampilkan nilai jarak</label>
-  <p class="muted">Tips: wajah perlu ±80 px lebar di layar, menghadap kamera, cahaya cukup.</p>
+  <input type="range" id="sz" min="0" max="2" step="1">
+  <label class="row muted" style="justify-content:flex-start"><input type="checkbox" id="showDist" style="flex:0"> Tampilkan nilai kemiripan</label>
+  <p class="muted">Tips: wajah perlu cukup besar (±80 px), menghadap kamera, cahaya cukup. Model: SCRFD + ArcFace MobileFaceNet 512-D (InsightFace), diproses di HP.</p>
+  <p class="muted" id="engine"></p>
   <div class="row"><button id="closeSet">Tutup</button></div>
   <div class="sig">dibuat oleh hayuatma</div>
 </div>
 
 <div id="toast"></div>
-<div id="boot"><div><div class="big">FaceTag</div><div id="bootMsg" class="muted">Memuat model pengenal wajah…</div><div class="sig">dibuat oleh hayuatma</div></div></div>
+<div id="boot"><div><div class="big">FaceTag</div><div id="bootMsg" class="muted">Memuat model pengenal wajah… (±30 MB, sekali saja)</div><div class="sig">dibuat oleh hayuatma</div></div></div>
 
-<script src="vendor/face-api.js"></script>
+<script src="vendor/ort.wasm.min.js"></script>
 <script>
+/* FaceTag v2 — SCRFD (det_500m) + ArcFace MobileFaceNet 512-D, ONNX Runtime Web. dibuat oleh hayuatma */
 (() => {
   const $ = id => document.getElementById(id);
   const v = $('v'), ov = $('ov'), ctx = ov.getContext('2d');
-  const KEY = 'facetag.db.v1', SKEY = 'facetag.settings.v1';
-  const SIZES = [224, 320, 416, 512];
+  const KEY = 'facetag.db.v2', SKEY = 'facetag.settings.v2';
+  const SIZES = [320, 480, 640];
+  const MIN_REC = 40;     // px (source) — below this, don't try to recognise
+  const MIN_ENROLL = 80;  // px (source) — minimum face width for enrollment
+  const ARC = [[38.2946, 51.6963], [73.5318, 51.5014], [56.0252, 71.7366], [41.5493, 92.3655], [70.7299, 92.2041]];
 
   // ---------- storage ----------
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const save = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { toast('Gagal menyimpan: ' + e.message); } };
-  // db: [{name, thumb, samples:[[128 floats],...]}]
-  let db = load(KEY, []);
-  let S = Object.assign({ thr: 0.5, sz: 1, showDist: false }, load(SKEY, {}));
-  let matcher = null;
-  function rebuild() {
-    const labeled = db.filter(p => p.samples.length).map(p =>
-      new faceapi.LabeledFaceDescriptors(p.name, p.samples.map(s => new Float32Array(s))));
-    matcher = labeled.length ? new faceapi.FaceMatcher(labeled, S.thr) : null;
-  }
+  let db = load(KEY, []); // [{name, thumb, samples:[[512]]}]
+  let S = Object.assign({ thr: 0.40, sz: 0, showDist: false }, load(SKEY, {}));
+  let gallery = []; // [{name, embs: Float32Array[]}]
+  const rebuild = () => { gallery = db.map(p => ({ name: p.name, embs: p.samples.map(s => Float32Array.from(s)) })); };
 
   // ---------- ui helpers ----------
-  let tt; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
-  let openSheet = null;
+  let tt; function toast(m, ms = 2400) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); }
+  let openSheet = null, paused = false;
   function show(id) { hide(); openSheet = $(id); openSheet.classList.add('open'); $('shade').classList.add('on'); }
   function hide() { if (openSheet) openSheet.classList.remove('open'); openSheet = null; $('shade').classList.remove('on'); paused = false; }
   $('shade').onclick = hide;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- models ----------
+  let det, rec;
+  const dc = document.createElement('canvas'), dctx = dc.getContext('2d', { willReadFrequently: true });
+  const ac = document.createElement('canvas'); ac.width = ac.height = 112; const actx = ac.getContext('2d', { willReadFrequently: true });
+
+  // SCRFD detection on any drawable (video / image / canvas). Returns [{box:[x1,y1,x2,y2], kps:[[x,y]x5], score}] in source px
+  async function detectFaces(src, sw, sh, size, thr = 0.5) {
+    const sc = Math.min(size / sw, size / sh);
+    dc.width = dc.height = size;
+    dctx.fillStyle = '#000'; dctx.fillRect(0, 0, size, size);
+    dctx.drawImage(src, 0, 0, sw * sc, sh * sc);
+    const px = dctx.getImageData(0, 0, size, size).data, n = size * size, f = new Float32Array(3 * n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) { f[i] = (px[j] - 127.5) / 128; f[i + n] = (px[j + 1] - 127.5) / 128; f[i + 2 * n] = (px[j + 2] - 127.5) / 128; }
+    const out = await det.run({ [det.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, size, size]) });
+    const o = det.outputNames.map(k => out[k].data);
+    const cand = [];
+    [8, 16, 32].forEach((st, si) => {
+      const scs = o[si], bb = o[si + 3], kp = o[si + 6], g = size / st;
+      for (let a = 0; a < scs.length; a++) {
+        if (scs[a] < thr) continue;
+        const cell = a >> 1, cx = (cell % g) * st, cy = Math.floor(cell / g) * st;
+        const box = [(cx - bb[a * 4] * st) / sc, (cy - bb[a * 4 + 1] * st) / sc, (cx + bb[a * 4 + 2] * st) / sc, (cy + bb[a * 4 + 3] * st) / sc];
+        const kps = []; for (let k = 0; k < 5; k++) kps.push([(cx + kp[a * 10 + k * 2] * st) / sc, (cy + kp[a * 10 + k * 2 + 1] * st) / sc]);
+        cand.push({ box, kps, score: scs[a] });
+      }
+    });
+    cand.sort((a, b) => b.score - a.score);
+    const keep = [];
+    for (const c of cand) if (!keep.some(k => iou(k.box, c.box) > 0.4)) keep.push(c);
+    return keep.slice(0, 8);
+  }
+  function iou(a, b) {
+    const x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]), x2 = Math.min(a[2], b[2]), y2 = Math.min(a[3], b[3]);
+    const i = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+    return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i + 1e-6);
+  }
+  // least-squares similarity transform src->ARC; returns [a,b,tx,ty] with u=a x - b y + tx, v=b x + a y + ty
+  function simT(src) {
+    let mx = 0, my = 0, mu = 0, mv = 0;
+    for (let i = 0; i < 5; i++) { mx += src[i][0]; my += src[i][1]; mu += ARC[i][0]; mv += ARC[i][1]; }
+    mx /= 5; my /= 5; mu /= 5; mv /= 5;
+    let na = 0, nb = 0, d = 0;
+    for (let i = 0; i < 5; i++) {
+      const x = src[i][0] - mx, y = src[i][1] - my, u = ARC[i][0] - mu, w = ARC[i][1] - mv;
+      na += x * u + y * w; nb += x * w - y * u; d += x * x + y * y;
+    }
+    const a = na / d, b = nb / d;
+    return [a, b, mu - (a * mx - b * my), mv - (b * mx + a * my)];
+  }
+  function align(src, kps) {
+    const [a, b, tx, ty] = simT(kps);
+    actx.setTransform(1, 0, 0, 1, 0, 0); actx.fillStyle = '#000'; actx.fillRect(0, 0, 112, 112);
+    actx.setTransform(a, b, -b, a, tx, ty); actx.drawImage(src, 0, 0); actx.setTransform(1, 0, 0, 1, 0, 0);
+    return ac;
+  }
+  async function embed(src, kps) {
+    align(src, kps);
+    const px = actx.getImageData(0, 0, 112, 112).data, n = 112 * 112, f = new Float32Array(3 * n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) { f[i] = (px[j] - 127.5) / 127.5; f[i + n] = (px[j + 1] - 127.5) / 127.5; f[i + 2 * n] = (px[j + 2] - 127.5) / 127.5; }
+    const out = await rec.run({ [rec.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, 112, 112]) });
+    const e = Float32Array.from(out[rec.outputNames[0]].data);
+    let s = 0; for (const x of e) s += x * x; s = Math.sqrt(s) || 1;
+    for (let i = 0; i < e.length; i++) e[i] /= s;
+    return e;
+  }
+  function match(e) {
+    let best = { name: null, sim: -1 };
+    for (const p of gallery) {
+      // score = mean of top-2 sample similarities (robust to one bad sample)
+      const sims = p.embs.map(x => { let d = 0; for (let i = 0; i < 512; i++) d += x[i] * e[i]; return d; }).sort((a, b) => b - a);
+      const sim = sims.length > 1 ? (sims[0] + sims[1]) / 2 * 0.5 + sims[0] * 0.5 : sims[0];
+      if (sim > best.sim) best = { name: p.name, sim };
+    }
+    return best;
+  }
+  window.FT = { detectFaces, embed, simT }; // for testing
 
   // ---------- camera ----------
   let facing = 'environment', stream = null;
@@ -145,43 +233,53 @@
       $('boot').style.display = 'grid'; throw e;
     }
     v.srcObject = stream;
-    const s = stream.getVideoTracks()[0].getSettings();
-    const front = s.facingMode ? s.facingMode === 'user' : facing === 'user';
-    v.classList.toggle('mirror', front);
-    await v.play();
+    const st = stream.getVideoTracks()[0].getSettings();
+    v.classList.toggle('mirror', st.facingMode ? st.facingMode === 'user' : facing === 'user');
+    await v.play(); tracks = [];
   }
   $('flipBtn').onclick = async () => { facing = facing === 'environment' ? 'user' : 'environment'; await startCam(); };
-
-  // map video coords -> screen coords (object-fit: cover, optional mirror)
   function mapper() {
     const cw = ov.clientWidth, ch = ov.clientHeight, vw = v.videoWidth, vh = v.videoHeight;
     const s = Math.max(cw / vw, ch / vh), ox = (cw - vw * s) / 2, oy = (ch - vh * s) / 2;
     const mir = v.classList.contains('mirror');
-    return b => { let x = b.x * s + ox; const w = b.width * s; if (mir) x = cw - x - w; return { x, y: b.y * s + oy, w, h: b.height * s }; };
+    return b => { let x = b[0] * s + ox; const w = (b[2] - b[0]) * s; if (mir) x = cw - x - w; return { x, y: b[1] * s + oy, w, h: (b[3] - b[1]) * s }; };
   }
-  function fitCanvas() {
-    const dpr = window.devicePixelRatio || 1;
-    ov.width = ov.clientWidth * dpr; ov.height = ov.clientHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
+  function fitCanvas() { const dpr = devicePixelRatio || 1; ov.width = ov.clientWidth * dpr; ov.height = ov.clientHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   addEventListener('resize', fitCanvas);
 
-  // ---------- detection loop ----------
-  let paused = false, last = [], fpsT = performance.now(), frames = 0;
-  const opts = () => new faceapi.TinyFaceDetectorOptions({ inputSize: SIZES[S.sz], scoreThreshold: 0.45 });
-  async function detect(input) {
-    return faceapi.detectAllFaces(input, opts()).withFaceLandmarks(true).withFaceDescriptors();
+  // ---------- tracking + voting (stabilises labels) ----------
+  let tracks = [], nextId = 1;
+  const HIST = 7;
+  function updateTracks(faces) {
+    const used = new Set();
+    for (const f of faces) {
+      let bt = null, bi = 0.3;
+      for (const t of tracks) { if (used.has(t)) continue; const i = iou(t.box, f.box); if (i > bi) { bi = i; bt = t; } }
+      if (!bt) { bt = { id: nextId++, hist: [] }; tracks.push(bt); }
+      used.add(bt); bt.box = f.box; bt.miss = 0;
+      bt.hist.push(f.m); if (bt.hist.length > HIST) bt.hist.shift();
+      // vote: each frame votes for its name (or unknown); weight by similarity
+      const votes = {};
+      for (const h of bt.hist) { const k = h.ok ? h.name : '\u0000'; votes[k] = (votes[k] || 0) + (h.ok ? h.sim : S.thr); }
+      const [k] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+      const sims = bt.hist.filter(h => h.ok && h.name === k).map(h => h.sim);
+      bt.label = k === '\u0000' ? null : k; bt.sim = sims.length ? sims.reduce((a, b) => a + b) / sims.length : f.m.sim;
+      bt.small = f.m.small; f.track = bt;
+    }
+    tracks = tracks.filter(t => used.has(t) || ++t.miss < 3);
   }
-  function draw(res) {
+
+  // ---------- draw ----------
+  function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function draw(faces) {
     ctx.clearRect(0, 0, ov.clientWidth, ov.clientHeight);
     const m = mapper();
     ctx.lineWidth = 3; ctx.font = '600 15px system-ui,sans-serif'; ctx.textBaseline = 'top';
-    for (const r of res) {
-      const b = m(r.detection.box);
-      const best = matcher ? matcher.findBestMatch(r.descriptor) : null;
-      const known = best && best.label !== 'unknown';
-      const col = known ? '#2fd27a' : '#ffb020';
-      let label = known ? best.label : 'Tidak dikenal';
-      if (S.showDist && best) label += ` (${best.distance.toFixed(2)})`;
+    for (const f of faces) {
+      const t = f.track, b = m(f.box);
+      const col = t.small ? '#8a9bb0' : t.label ? '#2fd27a' : '#ffb020';
+      let label = t.small ? 'Terlalu jauh' : t.label || 'Tidak dikenal';
+      if (S.showDist && !t.small) label += ` (${t.sim.toFixed(2)})`;
       ctx.strokeStyle = col; roundRect(b.x, b.y, b.w, b.h, 8); ctx.stroke();
       const tw = ctx.measureText(label).width + 14, th = 24;
       let ly = b.y - th - 4; if (ly < 60) ly = b.y + b.h + 4;
@@ -190,55 +288,74 @@
       ctx.fillStyle = '#000'; ctx.fillText(label, lx + 7, ly + 4);
     }
   }
-  function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
+  // ---------- main loop ----------
+  let last = [], fpsT = performance.now(), frames = 0, busy = false;
+  async function analyse(src, sw, sh, size, thr) {
+    const faces = await detectFaces(src, sw, sh, size, thr);
+    for (const f of faces) {
+      const w = f.box[2] - f.box[0];
+      if (w < MIN_REC) { f.m = { ok: false, sim: 0, small: true }; continue; }
+      f.emb = await embed(src, f.kps);
+      const b = match(f.emb);
+      f.m = { name: b.name, sim: b.sim, ok: b.name !== null && b.sim >= S.thr, small: false };
+    }
+    return faces;
+  }
   async function loop() {
-    if (!paused && v.readyState >= 2 && !document.hidden) {
-      try { last = await detect(v); draw(last); } catch (e) { console.warn(e); }
-      frames++;
+    if (!paused && !busy && v.readyState >= 2 && !document.hidden) {
+      busy = true;
+      try { last = await analyse(v, v.videoWidth, v.videoHeight, SIZES[S.sz]); updateTracks(last); draw(last); } catch (e) { console.warn(e); }
+      busy = false; frames++;
       const now = performance.now();
-      if (now - fpsT > 1000) {
-        $('stat').textContent = `${(frames * 1000 / (now - fpsT)).toFixed(1)} fps · ${last.length} wajah · ${db.length} orang`;
-        frames = 0; fpsT = now;
-      }
+      if (now - fpsT > 1000) { $('stat').textContent = `${(frames * 1000 / (now - fpsT)).toFixed(1)} fps · ${last.length} wajah · ${db.length} orang`; frames = 0; fpsT = now; }
     }
     requestAnimationFrame(loop);
   }
 
   // ---------- enroll ----------
-  let pending = null; // {descriptor, thumb}
+  let pending = null;
   function cropThumb(src, box, sw, sh) {
     const c = document.createElement('canvas'); c.width = c.height = 160;
-    const pad = box.width * 0.25, x = Math.max(0, box.x - pad), y = Math.max(0, box.y - pad);
-    const w = Math.min(sw - x, box.width + pad * 2), h = Math.min(sh - y, box.height + pad * 2);
-    const s = Math.max(w, h);
-    c.getContext('2d').drawImage(src, x, y, s, s, 0, 0, 160, 160);
+    const w = box[2] - box[0], h = box[3] - box[1], s = Math.max(w, h) * 1.4;
+    const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
+    c.getContext('2d').drawImage(src, cx - s / 2, cy - s / 2, s, s, 0, 0, 160, 160);
     return c.toDataURL('image/jpeg', 0.7);
   }
-  function biggest(res) { return res.reduce((a, b) => (b.detection.box.area > a.detection.box.area ? b : a)); }
-  function openEnroll(r, src, sw, sh) {
-    pending = { descriptor: Array.from(r.descriptor), thumb: cropThumb(src, r.detection.box, sw, sh) };
+  function blurScore() { // variance of Laplacian on the aligned 112x112 face (ac canvas)
+    const d = actx.getImageData(0, 0, 112, 112).data, g = new Float32Array(112 * 112);
+    for (let i = 0; i < g.length; i++) g[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+    let s = 0, s2 = 0, n = 0;
+    for (let y = 1; y < 111; y++) for (let x = 1; x < 111; x++) {
+      const i = y * 112 + x, l = g[i - 1] + g[i + 1] + g[i - 112] + g[i + 112] - 4 * g[i];
+      s += l; s2 += l * l; n++;
+    }
+    return s2 / n - (s / n) ** 2;
+  }
+  async function enrollFrom(src, sw, sh) {
+    const faces = await detectFaces(src, sw, sh, 640, 0.5);
+    if (!faces.length) return toast('Tidak ada wajah terdeteksi.');
+    const f = faces.reduce((a, b) => (b.box[2] - b.box[0] > a.box[2] - a.box[0] ? b : a));
+    const w = f.box[2] - f.box[0];
+    if (w < MIN_ENROLL) return toast(`Wajah terlalu kecil (${w | 0} px). Dekatkan kamera.`);
+    const e = await embed(src, f.kps);
+    const blur = blurScore();
+    const b = match(e);
+    pending = { emb: Array.from(e, x => +x.toFixed(5)), thumb: cropThumb(src, f.box, sw, sh), blur, score: f.score };
     $('thumb').src = pending.thumb;
-    const best = matcher ? matcher.findBestMatch(r.descriptor) : null;
-    $('nameIn').value = best && best.label !== 'unknown' ? best.label : '';
+    $('nameIn').value = b.name && b.sim >= S.thr ? b.name : '';
     $('nameList').innerHTML = db.map(p => `<option value="${esc(p.name)}">`).join('');
+    $('enrollWarn').textContent = (f.score < 0.7 ? '⚠️ Wajah kurang jelas/miring. ' : '') + (blur < 60 ? '⚠️ Gambar agak buram. ' : '') + (b.name && b.sim >= S.thr ? `Mirip ${b.name} (${b.sim.toFixed(2)}).` : '');
     show('enrollSheet'); paused = true;
     setTimeout(() => $('nameIn').focus(), 250);
   }
-  $('enrollBtn').onclick = async () => {
-    paused = true;
-    const res = await detect(v);
-    if (!res.length) { paused = false; return toast('Tidak ada wajah. Arahkan kamera ke wajah.'); }
-    openEnroll(biggest(res), v, v.videoWidth, v.videoHeight);
-  };
+  $('enrollBtn').onclick = async () => { paused = true; try { await enrollFrom(v, v.videoWidth, v.videoHeight); } finally { if (!openSheet) paused = false; } };
   $('photoBtn').onclick = () => $('photoIn').click();
   $('photoIn').onchange = async e => {
-    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    const img = await faceapi.bufferToImage(f);
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
     toast('Memproses foto…');
-    const res = await faceapi.detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.4 })).withFaceLandmarks(true).withFaceDescriptors();
-    if (!res.length) return toast('Wajah tidak ditemukan di foto.');
-    openEnroll(biggest(res), img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+    const img = await createImageBitmap(file);
+    await enrollFrom(img, img.width, img.height);
   };
   $('cancelEnroll').onclick = () => { pending = null; hide(); };
   $('saveEnroll').onclick = () => {
@@ -246,13 +363,12 @@
     if (!name) return toast('Isi nama dulu.');
     let p = db.find(x => x.name.toLowerCase() === name.toLowerCase());
     if (!p) { p = { name, thumb: pending.thumb, samples: [] }; db.push(p); }
-    p.samples.push(pending.descriptor);
-    save(KEY, db); rebuild(); pending = null; hide();
+    p.samples.push(pending.emb);
+    save(KEY, db); rebuild(); pending = null; hide(); tracks = [];
     toast(`${p.name}: ${p.samples.length} sampel tersimpan`);
   };
 
   // ---------- people ----------
-  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function renderPeople() {
     $('peopleList').innerHTML = db.length ? db.map((p, i) =>
       `<li><img src="${p.thumb}" alt=""><div class="nm">${esc(p.name)}<small>${p.samples.length} sampel</small></div>
@@ -267,10 +383,10 @@
     const i = +b.dataset.i, p = db[i];
     if (b.dataset.a === 'del') { if (!confirm(`Hapus ${p.name}?`)) return; db.splice(i, 1); }
     else { p.samples.pop(); if (!p.samples.length) db.splice(i, 1); }
-    save(KEY, db); rebuild(); renderPeople();
+    save(KEY, db); rebuild(); renderPeople(); tracks = [];
   };
   $('exportBtn').onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: 'facetag', v: 1, people: db })], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'facetag', v: 2, model: 'w600k_mbf', people: db })], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `facetag-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -279,16 +395,17 @@
   $('importIn').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
-      const data = JSON.parse(await f.text()); const ppl = data.people || data;
+      const data = JSON.parse(await f.text());
+      if (data.v !== 2) return toast('File dari versi lama (model berbeda) — perlu daftar ulang.');
       let n = 0;
-      for (const q of ppl) {
-        if (!q.name || !Array.isArray(q.samples)) continue;
+      for (const q of data.people || []) {
+        const sm = (q.samples || []).filter(s => s.length === 512); if (!q.name || !sm.length) continue;
         const p = db.find(x => x.name.toLowerCase() === q.name.toLowerCase());
-        if (p) p.samples.push(...q.samples.filter(s => s.length === 128)); else db.push({ name: q.name, thumb: q.thumb || '', samples: q.samples.filter(s => s.length === 128) });
+        if (p) p.samples.push(...sm); else db.push({ name: q.name, thumb: q.thumb || '', samples: sm });
         n++;
       }
       save(KEY, db); rebuild(); renderPeople(); toast(`${n} orang diimpor`);
-    } catch (err) { toast('File tidak valid'); }
+    } catch { toast('File tidak valid'); }
   };
 
   // ---------- settings ----------
@@ -299,33 +416,38 @@
   }
   $('setBtn').onclick = () => { syncSet(); show('setSheet'); };
   $('closeSet').onclick = hide;
-  $('thr').oninput = e => { S.thr = +e.target.value; save(SKEY, S); syncSet(); rebuild(); };
+  $('thr').oninput = e => { S.thr = +e.target.value; save(SKEY, S); syncSet(); tracks = []; };
   $('sz').oninput = e => { S.sz = +e.target.value; save(SKEY, S); syncSet(); };
   $('showDist').onchange = e => { S.showDist = e.target.checked; save(SKEY, S); };
 
   // ---------- boot ----------
+  async function fetchModel(url, label) {
+    const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
+    const total = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length;
+      if (total) $('bootMsg').textContent = `Memuat ${label}… ${Math.round(got / total * 100)}%`; }
+    const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+    return buf;
+  }
   (async () => {
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('Browser tidak mendukung kamera (butuh HTTPS & Chrome).');
-      await faceapi.tf.setBackend('webgl').catch(() => faceapi.tf.setBackend('cpu'));
-      await faceapi.tf.ready();
-      $('bootMsg').textContent = 'Memuat model… (±7 MB, sekali saja)';
-      await Promise.all([
-        faceapi.nets.tinyFaceDetector.loadFromUri('models'),
-        faceapi.nets.faceLandmark68TinyNet.loadFromUri('models'),
-        faceapi.nets.faceRecognitionNet.loadFromUri('models'),
-      ]);
+      ort.env.logLevel = 'error';
+      ort.env.wasm.wasmPaths = new URL('vendor/', location.href).href;
+      ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+      const so = { executionProviders: ['wasm'], graphOptimizationLevel: 'all', logSeverityLevel: 3 };
+      det = await ort.InferenceSession.create(await fetchModel('models/det_500m.onnx', 'detektor (2,5 MB)'), so);
+      rec = await ort.InferenceSession.create(await fetchModel('models/w600k_mbf.onnx', 'pengenal ArcFace (13 MB)'), so);
+      $('engine').textContent = `Mesin: WASM ${ort.env.wasm.numThreads} thread${self.crossOriginIsolated ? '' : ' (isolasi tidak aktif)'}`;
       rebuild();
       $('bootMsg').textContent = 'Membuka kamera…';
       await startCam();
       $('boot').style.display = 'none';
       fitCanvas(); loop();
-      if (!db.length) toast('Tekan “+ Daftar wajah” untuk menandai seseorang');
-    } catch (e) {
-      $('bootMsg').textContent = 'Gagal: ' + e.message;
-    }
+      if (localStorage.getItem('facetag.db.v1') && !db.length) toast('Model diganti ke ArcFace — data wajah lama perlu didaftarkan ulang.', 5000);
+      else if (!db.length) toast('Tekan “+ Daftar wajah” untuk menandai seseorang');
+    } catch (e) { $('bootMsg').textContent = 'Gagal: ' + (e.message || e); console.error(e); }
   })();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
 </body>
