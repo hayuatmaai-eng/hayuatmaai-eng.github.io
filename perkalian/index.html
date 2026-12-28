@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Toko Kue Perkalian</title>
+<meta name="description" content="Belajar perkalian 1–10 lewat kue di loyang, trik, dan suara. Jawaban diketik.">
+<meta name="theme-color" content="#C2255C">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#FFF7E6;--ink:#3B1D1A;--soft:#7A554C;--rasp:#C2255C;--pink:#FBD9E3;--teal:#0F6E63;--mint:#CDEBE3;--paper:#FFFDF8;--line:#E8D3B4;--butter:#FFE3A3;--hd:"Fredoka","Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Nunito Sans",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--hd);line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,38px);font-weight:600}
+button{font:700 17px/1.2 "Nunito Sans",Arial,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:14px;min-height:44px;padding:9px 18px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(2px)}
+button.main{background:var(--rasp);border-color:var(--rasp);color:#FFF7E6}
+button.dark{background:var(--teal);border-color:var(--teal);color:#FFF7E6}
+:focus-visible{outline:4px solid #E8A200;outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="sp" stroke-width="6" stroke-linecap="round"><path d="M-15 3l7 5" stroke="#C2255C"/><path d="M4-11l8-3" stroke="#0F6E63"/><path d="M14 8l2 7" stroke="#C2255C"/><path d="M-3 16l8 1" stroke="#E8A200"/></g>
+<g id="bs"><circle cy="5" r="41" fill="#3B1D1A" opacity=".2"/><circle r="41" fill="#D9924A" stroke="#A8642B" stroke-width="4"/></g>
+<path id="ic" d="M-30-4C-33-26-11-33 2-29C21-34 33-15 29 1C35 19 17 31 3 27C-13 34-31 22-30-4Z"/>
+<g id="ck"><use href="#bs"/><use href="#ic" fill="#FFF7E6"/><use href="#sp"/></g>
+<g id="cp"><use href="#bs"/><use href="#ic" fill="#F48FB1"/><g stroke-width="6" stroke-linecap="round" stroke="#fff"><path d="M-15 3l7 5"/><path d="M4-11l8-3"/><path d="M14 8l2 7"/><path d="M-3 16l8 1"/></g></g>
+<path id="i-say" d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4zM15 9c1.700 1.700 1.700 4.300 0 6M17.500 6.500c3 3 3 8 0 11"/>
+<path id="i-rot" d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4.200h-4.200"/>
+<path id="i-back" d="M10 6l-6 6 6 6M4.500 12H20"/>
+<g id="i-help"><circle cx="12" cy="12" r="8.500"/><path d="M8.500 10h.01M14 9h.01M15.500 14h.01M10.500 15.500h.01"/></g>
+<path id="st" d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.900l-6.300 3.500 1.300-7.100-5.200-5 7.100-.9z" stroke-linejoin="round"/>
+</defs></svg>
+
+<main id="home">
+<style>
+.hero{background:var(--rasp);color:#FFF7E6;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px;min-height:400px}
+.hero h1{font-size:clamp(42px,7vw,76px);font-weight:700;line-height:1}
+.hero p{font-size:19px;margin:16px 0 24px;max-width:26em}
+.hero .txt{padding:36px 0}
+.hero svg{width:100%;max-width:460px;justify-self:end;margin:-14px 0 -60px;display:block}
+.hero button{border-color:#FFF7E6}
+.hero .main{background:#FFF7E6;color:var(--rasp);font-size:20px;padding:13px 26px}
+.hero .ghost{background:transparent;color:#FFF7E6}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:640px){.hero .wrap{grid-template-columns:minmax(0,1fr) 38%;gap:8px;min-height:0}.hero .txt{padding:28px 0}.hero p{font-size:17px}.hero .txt{grid-column:1/-1;grid-row:1;position:relative}.hero svg{grid-column:2;grid-row:1;align-self:start;margin:14px -40px 0 0;width:130%}.hero h1{font-size:42px;max-width:62%}.hero p{max-width:60%;margin:12px 0 20px}.hero .main{font-size:18px;padding:12px 20px}.hero .ghost{padding:12px 14px}}
+</style>
+<header class="hero"><div class="wrap">
+<div class="txt"><h1>Toko Kue Perkalian</h1><p>Belajar perkalian 1–10 lewat kue di loyang, trik, dan suara. Ikuti urutannya, atau pilih sendiri.</p>
+<div class="btns"><button class="main" id="bNext">Mulai belajar</button><button class="ghost" id="bMix">Tes campuran</button></div></div>
+<svg viewBox="0 0 400 480" aria-hidden="true"><g transform="rotate(6 200 240)"><rect x="44" y="30" width="320" height="418" rx="34" fill="#3B1D1A" opacity=".3"/><rect x="38" y="20" width="320" height="418" rx="34" fill="#0F6E63"/><rect x="52" y="34" width="292" height="390" rx="24" fill="#17887A"/>
+<g id="hr"><use href="#ck" x="106" y="86"/><use href="#ck" x="198" y="86"/><use href="#cp" x="290" y="86"/></g><use href="#hr" y="95"/><use href="#hr" y="190"/><use href="#hr" y="285"/></g></svg>
+</div></header>
+
+<style>
+.note{background:var(--butter);padding:14px 0;font-weight:600}
+.band{padding:34px 0 38px}
+.band .wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start}
+.band h2{font-size:30px}
+.band .wrap>div>p{color:var(--soft);margin-top:8px}
+.b1{background:var(--mint)}.b3{background:var(--pink)}.b5{background:var(--butter)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.card>div:nth-child(2){display:contents}.card h3{align-self:center}.card p,.card .stars{grid-column:1/-1}
+.card{background:var(--paper);border-radius:22px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:6px;grid-template-rows:auto 1fr auto auto}
+.card.next{box-shadow:0 0 0 4px var(--rasp)}
+.num{font:700 46px/1 var(--hd);color:var(--rasp)}
+.card h3{font-size:21px;font-weight:600}
+.card p{font-size:15px;line-height:1.4;color:var(--soft)}
+.stars{display:flex;gap:3px;margin-top:6px}
+.stars svg{width:20px;height:20px;fill:none;stroke:#B98B5E;stroke-width:1.6}
+.stars svg.on{fill:#E8A200;stroke:#A86F00}
+.card .btns{grid-column:1/-1;margin-top:10px;gap:10px}
+.card button{flex:1;padding:9px 6px}
+@media(min-width:980px){#path{display:grid;grid-template-columns:1fr 1fr}.band{grid-column:1/-1}.b1,.b2{grid-column:auto}.b1 .wrap,.b2 .wrap{max-width:580px;grid-template-columns:170px minmax(0,1fr)}.b1 .wrap{margin-right:0;padding-right:44px}.b2 .wrap{margin-left:0;padding-left:44px}}
+@media(max-width:760px){.band{padding:26px 0 30px}.band .wrap{grid-template-columns:minmax(0,1fr);gap:16px}.cards{gap:10px}.b3 .cards,.b4 .cards,.b5 .cards{grid-template-columns:1fr 1fr}.card{padding:14px}.card .btns{gap:6px;flex-wrap:nowrap}.card button{font-size:15px;padding:6px 4px}.num{font-size:38px}}
+</style>
+<div class="note" id="vnote" hidden><div class="wrap" id="vtxt"></div></div>
+<section id="path" aria-label="Materi"></section>
+
+<style>
+.mapsec{background:var(--teal);color:#FFF7E6;padding:44px 0}
+.mapsec .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:40px;align-items:center}
+.mapsec p{margin-top:12px;max-width:30em}
+.map{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.map b,.map button{aspect-ratio:1;display:grid;place-items:center;font:700 clamp(13px,2.2vw,18px)/1 var(--hd);border-radius:22%;padding:0;min-height:0;border:0}
+.map button{background:#0A544C;color:#FFF7E6}
+.map .l1{background:#7CC7B9;color:#12302B}.map .l2{background:var(--butter);color:var(--ink)}.map .l3{background:#F7A8C0;color:var(--ink)}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:15px}
+.leg span{display:flex;gap:8px;align-items:center}.leg i{width:20px;height:20px;border-radius:5px}
+@media(max-width:860px){.mapsec .wrap{grid-template-columns:minmax(0,1fr);gap:24px}}
+.set{padding:40px 0 30px}
+.set .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;align-items:center}
+button[aria-pressed=true]{background:var(--ink);color:#FFF7E6}
+.set p{margin-top:14px;color:var(--soft);max-width:60ch}
+footer{padding:22px 0 36px;color:var(--soft);font:600 18px var(--hd)}
+</style>
+<section class="mapsec"><div class="wrap"><div><h2>Peta hafalan</h2><p>Kotak terisi setelah soalnya dijawab benar di tes. Ketuk kotak mana saja untuk melihat triknya.</p>
+<div class="leg"><span><i style="background:#0A544C"></i>Belum</span><span><i style="background:#7CC7B9"></i>Benar 1 kali</span><span><i style="background:#FFE3A3"></i>Benar 2 kali</span><span><i style="background:#F7A8C0"></i>Hafal</span></div></div>
+<div class="map" id="map"></div></div></section>
+<section class="set"><div class="wrap"><h2>Suara dan kemajuan</h2><div class="row" id="setrow"></div><p id="setmsg" aria-live="polite"></p></div></section>
+<footer><div class="wrap">hayuatma</div></footer>
+</main>
+
+<main id="play" hidden>
+<style>
+#play{height:100vh;height:100dvh;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg)}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 14px;background:var(--ink);color:#FFF7E6}
+.top button{background:transparent;color:#FFF7E6;border-color:#FFF7E688;padding:6px 14px}
+.top b{font:600 19px/1.2 var(--hd);display:block}
+.bar{height:8px;border-radius:9px;background:#FFF7E633;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:#F7A8C0;border-radius:9px;transition:width .3s}
+.top small{font-size:14px;white-space:nowrap}
+.stage{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);max-width:1240px;width:100%;margin:0 auto;gap:28px;padding:20px 24px;min-height:0}
+.vis{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--mint);border-radius:28px;padding:14px;overflow:hidden}
+.vis.off{background:var(--pink)}
+.pic{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+.pic>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cap{text-align:center;font:600 19px/1.3 var(--hd);padding-top:8px;min-height:33px}
+.tools{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding-top:8px}
+.tools button{padding:6px 14px;font-size:15px;display:flex;align-items:center;gap:8px}.tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rot{transform-box:view-box;transform-origin:50% 50%}
+.rot.on{transform:rotate(-90deg);animation:r1 1.2s ease-in-out}.rot.bk{animation:r2 1.2s ease-in-out}
+@keyframes r1{from{transform:rotate(0)}50%{transform:rotate(-45deg) scale(.7)}}
+@keyframes r2{from{transform:rotate(-90deg)}50%{transform:rotate(-45deg) scale(.7)}}
+.ck{animation:pop .34s cubic-bezier(.3,1.6,.5,1) backwards;transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{opacity:0;transform:scale(.2)}}
+.gh{opacity:.25;transition:opacity .6s}
+.plates{display:flex;align-items:center;justify-content:center;gap:1.5%;width:100%;font:700 30px/1 var(--hd);color:var(--rasp)}
+.plates svg{flex:0 1 190px;height:auto}
+.two{display:flex;flex-direction:column;gap:10px;width:100%;height:100%;justify-content:center}.two svg{flex-basis:min(110px,14vh)}
+.panel{display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0;overflow-y:auto;padding:4px}
+.say{font-size:clamp(19px,2.1vw,25px);line-height:1.4;font-weight:600;text-wrap:pretty}
+.tag{font:600 16px/1 var(--hd);background:var(--butter);border-radius:99px;padding:7px 14px;align-self:flex-start}
+.eq{font:600 clamp(30px,4.2vw,50px)/1.25 var(--hd);display:flex;flex-wrap:wrap;align-items:center;gap:4px .28em}
+.eq.lg{font-size:clamp(44px,7vw,84px);color:var(--teal)}
+.eq.sm{font-size:clamp(23px,3vw,36px)}
+.box{display:inline-grid;place-items:center;min-width:2em;height:1.35em;padding:0 .2em;background:#fff;border:4px solid var(--rasp);border-radius:.3em;color:var(--rasp)}
+.box:empty::after{content:"";width:3px;height:.8em;background:var(--rasp);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.box.ok{background:var(--teal);border-color:var(--teal);color:#fff}
+.box.no{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.dg{display:flex;gap:8px;font:700 40px/1 var(--hd)}.dg span{width:58px;height:62px;border-radius:14px;display:grid;place-items:center;background:var(--rasp);color:#FFF7E6}.dg span.e{background:transparent;border:4px dashed var(--rasp)}
+.fb{min-height:1.5em;font-weight:700;color:var(--teal)}.fb.bad{color:var(--rasp)}
+.pad{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.pad button{font:600 25px/1 var(--hd);padding:0;height:50px;grid-column:span 2;background:var(--paper);border-color:var(--line);border-bottom-width:5px}
+.pad .del{grid-column:span 4;font-size:19px}.pad .go{grid-column:span 6;background:var(--rasp);border-color:var(--rasp);border-bottom-color:#8E1741;color:#FFF7E6;font-size:22px}
+.big{font-size:20px;padding:13px 28px;align-self:flex-start}
+.chant{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:6px 12px;width:100%;max-width:520px}
+.chant button{font:600 clamp(17px,2.6vw,25px)/1 var(--hd);border:0;background:#fff;padding:0 12px;min-height:46px;text-align:left;white-space:nowrap}
+.chant .on{background:var(--rasp);color:#FFF7E6}.chant .hid i{opacity:0}.chant i{font-style:normal}
+.chips{display:grid;grid-template-columns:repeat(5,48px);gap:8px}.chips button{font:600 21px/1 var(--hd);width:48px;height:48px;padding:0}
+@media(min-width:761px){.chant{max-width:600px;gap:10px 14px}.chant button{min-height:62px}}
+@media(max-width:760px){
+.stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,1fr) auto;gap:10px;padding:10px 12px}
+.vis{border-radius:20px;padding:8px 10px}.cap{font-size:16px;padding-top:4px;min-height:25px}
+.vis{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;column-gap:6px}.pic{align-self:stretch}.dark{font-size:15px;padding:8px 11px;flex:1 1 auto}.chant{gap:5px 8px}.chant button{min-height:36px}.btns{gap:8px}.cap{grid-column:1/-1}.tools{grid-column:2;grid-row:1;padding:0;flex-direction:column;justify-content:flex-start;flex-wrap:nowrap}.tools button{width:44px;height:44px;padding:0;justify-content:center}.tools span{display:none}
+.panel{gap:8px;justify-content:flex-end}.say{font-size:18px;line-height:1.35}.tag{display:none}
+.eq{font-size:32px}.eq.sm{font-size:25px}.eq.lg{font-size:46px}.pad{gap:6px}.pad button{height:46px}.fb{font-size:16px;line-height:1.35}
+.dg{font-size:27px}.dg span{width:40px;height:42px;border-radius:10px}.dg span.e{border-width:3px}
+.big{align-self:stretch}}
+</style>
+<div class="top"><button id="bOut">Keluar</button><div><b id="ttl"></b><div class="bar"><i id="prog"></i></div></div><small id="cnt"></small></div>
+<div class="stage"><div class="vis" id="visb"><div class="pic" id="pic"></div><div class="cap" id="cap"></div><div class="tools" id="tools"></div></div>
+<div class="panel" id="panel"></div></div>
+</main>
+
+<main id="page" hidden>
+<style>
+#page{min-height:100vh;min-height:100dvh}
+#page .hd{background:var(--rasp);color:#FFF7E6;padding:34px 0}
+#page .hd p{margin-top:10px;font-size:19px}
+#page h1{font-size:clamp(36px,6vw,60px);font-weight:700}
+#page .body{padding-top:28px;padding-bottom:48px;display:grid;gap:22px}
+#page h2{font-size:25px}
+.hd .stars svg{width:58px;height:58px;stroke:#FFF7E6}.hd .stars{margin:0 0 14px;gap:8px}.hd .stars svg.on{fill:#FFD166;stroke:#FFD166}
+.chips.sel{display:flex;flex-wrap:wrap}.chips.sel button{width:62px;height:58px;font-size:25px}
+.wr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.wr button{display:grid;gap:4px;text-align:left;border:0;border-radius:18px;padding:16px;background:var(--pink)}
+.wr b{font:600 27px/1.1 var(--hd)}.wr span{font-weight:600;font-size:15px;line-height:1.4}
+</style>
+<div class="hd"><div class="wrap" id="phd"></div></div><div class="wrap body" id="pbd"></div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='toko-kue-perkalian';
+const X='×', M='−';
+/* ---------- materi ---------- */
+const T={
+ arti:{h:'Arti kali',s:'Menjumlah berulang, pakai piring',sym:X},
+ balik:{h:'Dibalik',s:'3 × 4 dan 4 × 3 hasilnya sama',sym:'⇄'},
+ k1:{s:'Satu baris saja, jumlahnya tetap',ex:[7,4]},
+ k10:{s:'Angkanya jadi puluhan',ex:[7,4]},
+ k2:{s:'Dobel',ex:[7,9]},
+ k5:{s:'Separuhnya jadi puluhan',ex:[8,7]},
+ k4:{s:'Dobel dua kali',ex:[7,6]},
+ k8:{s:'Dobel tiga kali',ex:[7,6]},
+ k3:{s:'Dobel, lalu tambah satu baris',ex:[7,8]},
+ k9:{s:'Kurangi satu, lengkapi jadi 9',ex:[7,4]},
+ k6:{s:'Genap ikut di belakang, separuhnya di depan',ex:[8,7]},
+ k7:{s:'Balik dulu, pakai trik yang sudah bisa',ex:[8,7]}
+};
+for(let n=1;n<11;n++)Object.assign(T['k'+n],{h:'Kali '+n,sym:n,n});
+const BAB=[['Babak 1','Arti kali',['arti']],['Babak 2','Bisa dibalik',['balik']],['Babak 3','Yang mudah dulu',['k1','k10','k2','k5']],['Babak 4','Mendobel dan trik 9',['k4','k8','k3','k9']],['Babak 5','Yang tersisa',['k6','k7']]];
+const ORD=BAB.flatMap(b=>b[2]);
+
+/* ---------- mesin trik: langkah untuk tiap n × b ---------- */
+const V=(r,c,o={})=>({t:'tray',r,c,...o});
+const Q=(p,a,h)=>({p,a,h});
+const dbl=x=>x<6?`Hitung kuenya: ${x}, lalu tambah ${x} lagi.`:x<10?`5 + 5 = 10, lalu ${x-5} + ${x-5} = ${2*(x-5)}.`:x%10?`${x-x%10} + ${x-x%10} = ${2*(x-x%10)}, lalu ${x%10} + ${x%10} = ${2*(x%10)}.`:`${x/10} puluhan tambah ${x/10} puluhan.`;
+const add=(x,y)=>{const u=x%10,k=10-u;return y===10?`${x} tambah satu puluhan.`:u&&u+y>10?`${x} + ${k} = ${x+k}, lalu tambah ${y-k} lagi.`:`Satuannya dulu: ${u} + ${y} = ${u+y}.`};
+function trik(n,b){
+ const N=n*b,e=`${n} ${X} ${b} = `;
+ if(n===1)return{sum:`Satu baris isi ${b}, jadi tetap ${b}.`,st:[{s:`Cuma ada satu baris. Isinya ${b} kue. Jadi berapa?`,v:V(1,b),q:Q(e+'_',b,'Hitung kue di satu baris itu.')}]};
+ if(n===10)return{sum:`${b} jadi puluhan. Jadi ${N}.`,st:[
+  {s:`Loyangnya diputar. Sekarang tiap baris isinya 10. Ada berapa baris?`,v:V(10,b,{rot:1}),q:Q('_ baris isi 10',b,'Hitung barisnya dari atas ke bawah.')},
+  {s:`${b} puluhan itu berapa?`,v:V(10,b,{rot:1}),q:Q(e+'_',N,b===10?'Sepuluh puluhan itu seratus.':`Angka ${b} jadi puluhan.`)}]};
+ if(n===2)return{sum:`${b} + ${b} = ${N}.`,st:[{s:`Dua baris berarti dobel. ${b} tambah ${b} berapa?`,v:V(2,b,{split:1}),q:Q(`${b} + ${b} = _`,N,dbl(b))}]};
+ if(n===4)return{sum:`Dobel ${b} jadi ${2*b}, dobel lagi jadi ${N}.`,st:[
+  {s:`Dobel yang pertama. ${b} tambah ${b} berapa?`,v:V(2,b,{split:1}),q:Q(`${b} + ${b} = _`,2*b,dbl(b))},
+  {s:`Dobel sekali lagi. ${2*b} tambah ${2*b} berapa?`,v:V(4,b,{split:2,from:2}),q:Q(`${2*b} + ${2*b} = _`,N,dbl(2*b))}]};
+ if(n===8)return{sum:`Dobel tiga kali: ${b}, ${2*b}, ${4*b}, ${N}.`,st:[
+  {s:`Dobel yang pertama. ${b} tambah ${b} berapa?`,v:V(2,b,{split:1}),q:Q(`${b} + ${b} = _`,2*b,dbl(b))},
+  {s:`Dobel yang kedua. ${2*b} tambah ${2*b} berapa?`,v:V(4,b,{split:2,from:2}),q:Q(`${2*b} + ${2*b} = _`,4*b,dbl(2*b))},
+  {s:`Dobel yang ketiga. ${4*b} tambah ${4*b} berapa?`,v:V(8,b,{split:4,from:4}),q:Q(`${4*b} + ${4*b} = _`,N,dbl(4*b))}]};
+ if(n===3)return{sum:`Dobel ${b} jadi ${2*b}, tambah ${b} lagi jadi ${N}.`,st:[
+  {s:`Dobel dulu. ${b} tambah ${b} berapa?`,v:V(2,b),q:Q(`${b} + ${b} = _`,2*b,dbl(b))},
+  {s:`Tambah satu baris lagi. ${2*b} tambah ${b} berapa?`,v:V(3,b,{split:2,from:2}),q:Q(`${2*b} + ${b} = _`,N,add(2*b,b))}]};
+ if(n===5){
+  if(b===1)return{sum:'Dibalik jadi satu baris isi 5.',st:[{s:'Loyangnya diputar, jadi satu baris isi 5. Berapa kuenya?',v:V(5,1,{rot:1}),q:Q(e+'_',5,'Hitung kue di satu baris itu.')}]};
+  const c=b-b%2,h=c/2,v=V(b,5,{pair:1}),out=[];
+  if(b%2)out.push({s:`${b} itu ganjil. Kurangi satu dulu. Jadi berapa?`,v,q:Q(`${b} ${M} 1 = _`,c,`Angka sebelum ${b}.`)});
+  out.push({s:`${b%2?'':`${b} itu genap. `}Separuh dari ${c} berapa?`,v,d:null,q:Q(`Separuh ${c} = _`,h,`Berapa yang kalau didobel jadi ${c}?`)});
+  out.push({s:`${h} jadi puluhan, belakangnya ${b%2?5:0}. Berapa hasilnya?`,v,d:[h,''],q:Q(e+'_',N,`Depannya ${h}, belakangnya ${b%2?5:0}.`)});
+  return{sum:b%2?`${b} ${M} 1 = ${c}, separuhnya ${h}, belakangnya 5. Jadi ${N}.`:`Separuh ${b} adalah ${h}, belakangnya 0. Jadi ${N}.`,why:{s:`Kenapa bisa? Dua baris isi 5 jadi satu puluhan. ${b} baris itu ada ${h} puluhan${b%2?', dan sisa 5':''}.`,v},st:out};
+ }
+ if(n===6){
+  if(b===1)return{sum:'Dibalik jadi satu baris isi 6.',st:[{s:'Loyangnya diputar, jadi satu baris isi 6. Berapa kuenya?',v:V(6,1,{rot:1}),q:Q(e+'_',6,'Hitung kue di satu baris itu.')}]};
+  if(b===10)return{sum:'6 jadi puluhan. Jadi 60.',st:[{s:'Ada 6 baris isi 10. 6 puluhan itu berapa?',v:V(6,10),q:Q(e+'_',60,'Angka 6 jadi puluhan.')}]};
+  if(b%2===0)return{sum:`Belakangnya ${b}, depannya separuhnya, ${b/2}. Jadi ${N}.`,why:{s:`Kenapa bisa? 5 baris isi ${b} ada ${5*b}. Tambah satu baris isi ${b}, jadi ${N}.`,v:V(6,b,{split:5})},st:[
+   {s:`${b} itu genap, jadi ${b} ikut di belakang. Depannya separuh dari ${b}. Berapa?`,v:V(6,b),d:['',b],q:Q(`Separuh ${b} = _`,b/2,`Berapa yang kalau didobel jadi ${b}?`)},
+   {s:`Depannya ${b/2}, belakangnya ${b}. Berapa hasilnya?`,v:V(6,b),d:[b/2,b],q:Q(e+'_',N,`Baca kotaknya: ${b/2} dan ${b}.`)}]};
+  return{sum:`5 ${X} ${b} = ${5*b}, tambah ${b} jadi ${N}.`,st:[
+   {s:`${b} itu ganjil. Mulai dari 5 baris dulu. 5 kali ${b} berapa?`,v:V(5,b),q:Q(`5 ${X} ${b} = _`,5*b,`Separuh ${b-1} adalah ${(b-1)/2}, belakangnya 5.`)},
+   {s:`Tambah satu baris lagi, isinya ${b}. ${5*b} tambah ${b} berapa?`,v:V(6,b,{split:5,from:5}),q:Q(`${5*b} + ${b} = _`,N,add(5*b,b))}]};
+ }
+ if(n===9)return{sum:b===1?'1 − 1 = 0, tinggal belakangnya. Jadi 9.':`${b} ${M} 1 = ${b-1}, lalu ${b-1} + ${10-b} = 9. Jadi ${N}.`,why:{s:`Kenapa bisa? 10 baris isi ${b} ada ${10*b}. Ambil satu baris, tinggal ${N}.`,v:V(9,b,{ghost:1})},st:[
+  {s:`Kurangi satu dari ${b}. Jadi berapa?`,v:V(9,b),q:Q(`${b} ${M} 1 = _`,b-1,`Angka sebelum ${b}.`)},
+  {s:`${b-1} jadi puluhannya. ${b-1} tambah berapa supaya 9?`,v:V(9,b),d:[b-1,''],q:Q(`${b-1} + _ = 9`,10-b,`Hitung naik dari ${b-1} sampai 9.`)},
+  {s:b===1?'Puluhannya kosong, belakangnya 9. Berapa hasilnya?':`Depannya ${b-1}, belakangnya ${10-b}. Berapa hasilnya?`,v:V(9,b),d:[b-1,10-b],q:Q(e+'_',N,b===1?'Tinggal angka belakangnya.':`Baca kotaknya: ${b-1} dan ${10-b}.`)}]};
+ /* n===7 */
+ if(b===1)return{sum:'Dibalik jadi satu baris isi 7.',st:[{s:'Loyangnya diputar, jadi satu baris isi 7. Berapa kuenya?',v:V(7,1,{rot:1}),q:Q(e+'_',7,'Hitung kue di satu baris itu.')}]};
+ if(b===10)return{sum:'7 jadi puluhan. Jadi 70.',st:[{s:'Ada 7 baris isi 10. 7 puluhan itu berapa?',v:V(7,10),q:Q(e+'_',70,'Angka 7 jadi puluhan.')}]};
+ if(b===7)return{sum:`5 ${X} 7 = 35, 2 ${X} 7 = 14, dijumlah jadi 49.`,st:[
+  {s:'Loyangnya dibagi dua bagian. 5 baris dulu. 5 kali 7 berapa?',v:V(5,7),q:Q(`5 ${X} 7 = _`,35,'7 kurangi satu 6, separuhnya 3, belakangnya 5.')},
+  {s:'Sisanya 2 baris, yang merah muda. 2 kali 7 berapa?',v:V(7,7,{split:5,from:5}),q:Q(`2 ${X} 7 = _`,14,dbl(7))},
+  {s:'Sekarang dijumlah. 35 tambah 14 berapa?',v:V(7,7,{split:5}),q:Q('35 + 14 = _',49,'35 + 10 = 45, lalu tambah 4.')}]};
+ const t=trik(b,7);
+ return{sum:`Dibalik jadi ${b} ${X} 7. ${t.sum}`,why:b===8?{s:'Ada urutan yang gampang diingat: 5, 6, 7, 8. Jadi 56 sama dengan 7 kali 8.',v:V(7,8),e:`56 = 7 ${X} 8`}:null,st:[
+  {s:`Putar dulu loyangnya. 7 kali ${b} sama dengan ${b} kali berapa?`,v:V(7,b,{rot:1}),q:Q(`7 ${X} ${b} = ${b} ${X} _`,7,'Angkanya sama, cuma bertukar tempat.')},...t.st]};
+}
+/* ---------- adegan pelajaran ---------- */
+const ucap=(n,b,g)=>({g:'Ucapkan',e:`${n} ${X} ${b} = ${n*b}`,big:1,s:'Ayo ucapkan bersama, dua kali.'+(g!=null?` Tebakanmu tadi ${g}, ${g===n*b?'tepat sekali!':`selisihnya ${Math.abs(g-n*b)}.`}`:''),y:`${g!=null?`Tebakanmu tadi ${g}. `:''}Ayo ucapkan bersama. ${n} kali ${b}, ${n*b}. Sekali lagi. ${n} kali ${b}, ${n*b}.`,v:V(n,b)});
+const balik=(n,b)=>({g:'Balik',s:`Sekarang loyangnya diputar. ${b} kali ${n} berapa?`,v:V(n,b,{rot:1}),q:Q(`${b} ${X} ${n} = _`,n*b,'Kuenya tidak bertambah dan tidak berkurang.')});
+const lihat=(n,b)=>({g:'Lihat',s:`Ada ${n} baris. Tiap baris isinya ${b} kue.`,e:`${n} ${X} ${b}`,sm:n>1&&n<6?Array(n).fill(b).join(' + '):'',v:V(n,b,{slow:1})});
+const tr=(n,b)=>trik(n,b).st.map(x=>({g:'Trik',...x}));
+const INTRO={1:'Kali 1 itu cuma satu baris. Jumlahnya tetap.',10:'Kali 10. Triknya, angkanya jadi puluhan.',2:'Kali 2 itu dobel. Kamu sudah bisa mendobel, kan?',5:'Kali 5. Triknya, separuh dari angkanya jadi puluhan. Kalau genap belakangnya 0, kalau ganjil belakangnya 5.',4:'Kali 4. Triknya, dobel, lalu dobel lagi.',8:'Kali 8. Triknya, dobel tiga kali.',3:'Kali 3. Triknya, dobel, lalu tambah satu baris lagi.',9:'Kali 9. Triknya, kurangi satu untuk puluhannya, lalu lengkapi supaya jumlah kedua angkanya 9.',6:'Kali 6. Kalau dikali angka genap, angkanya ikut di belakang dan separuhnya di depan. Kalau ganjil, mulai dari kali 5, lalu tambah satu baris.',7:'Kali 7. Hampir semuanya sudah kamu pelajari. Tinggal diputar loyangnya.'};
+function scenes(S){
+ if(S.k==='fact'){const{n,b}=S,w=trik(n,b).why;return[lihat(n,b),...tr(n,b),...(w?[{g:'Kenapa',...w}]:[]),ucap(n,b),...(n!==b?[balik(n,b)]:[]),{end:1,g:'Selesai',v:V(n,b),e:`${n} ${X} ${b} = ${n*b}`,s:'Selesai. Mau lihat angka lain?'}]}
+ if(S.t==='arti')return[
+  {g:'Lihat',s:'Ada piring berisi kue. Piringnya ada berapa?',v:{t:'pl',n:3,e:4},q:Q('_ piring',3,'Hitung piringnya saja.')},
+  {g:'Lihat',s:'Tiap piring isinya berapa kue?',v:{t:'pl',n:3,e:4},q:Q('Tiap piring _ kue',4,'Hitung kue di satu piring.')},
+  {g:'Jumlahkan',s:'4 tambah 4 tambah 4. Semuanya berapa?',v:{t:'pl',n:3,e:4},q:Q('4 + 4 + 4 = _',12,'4 + 4 = 8, lalu tambah 4 lagi.')},
+  {g:'Artinya',s:'Ada 3 piring isi 4. Ditulisnya 3 kali 4. Artinya 4 dijumlah 3 kali.',v:{t:'pl',n:3,e:4},e:`3 ${X} 4 = 12`,sm:'4 + 4 + 4 = 12'},
+  {g:'Coba',s:'Sekarang isinya 2 semua. 2 dijumlah berapa kali?',v:{t:'pl',n:5,e:2},q:Q(`2 + 2 + 2 + 2 + 2 = _ ${X} 2`,5,'Hitung ada berapa angka 2.')},
+  {g:'Coba',s:'Jadi 5 kali 2 berapa?',v:{t:'pl',n:5,e:2},q:Q(`5 ${X} 2 = _`,10,'Hitung loncat dua: 2, 4, 6, 8, dan seterusnya.')},
+  {g:'Loyang',s:'Kue juga bisa disusun di loyang. Satu baris di loyang sama dengan satu piring.',v:V(3,4,{slow:1}),e:`3 ${X} 4`,sm:'3 baris isi 4'},
+  {g:'Coba',s:'Loyang ini ada berapa baris?',v:V(2,6),q:Q(`_ ${X} 6`,2,'Hitung barisnya dari atas ke bawah.')},
+  {g:'Coba',s:'2 kali 6 berapa?',v:V(2,6),q:Q(`2 ${X} 6 = _`,12,dbl(6))},
+  {g:'Artinya',s:'Kalau 4 kali 3, piringnya ada berapa?',v:null,q:Q(`4 ${X} 3 = _ piring isi 3`,4,'Angka yang depan itu banyaknya piring.')},
+  {g:'Jumlahkan',s:'Betul, 4 piring isi 3. Semuanya berapa?',v:{t:'pl',n:4,e:3},q:Q('3 + 3 + 3 + 3 = _',12,'3 + 3 = 6, lalu dobel 6.')},
+  {end:1,g:'Selesai',v:{t:'pl',n:4,e:3},s:'Selesai! Kali itu menjumlah berulang.'}];
+ if(S.t==='balik')return[
+  {g:'Lihat',s:'Ini 3 piring isi 4. Semuanya berapa?',v:{t:'pl',n:3,e:4},q:Q(`3 ${X} 4 = _`,12,'4 + 4 = 8, lalu tambah 4 lagi.')},
+  {g:'Lihat',s:'Kalau 4 piring isi 3, semuanya berapa?',v:{t:'pl',n:4,e:3},q:Q(`4 ${X} 3 = _`,12,'3 + 3 = 6, lalu dobel 6.')},
+  {g:'Bandingkan',s:'Piringnya beda, tapi hasilnya sama saja. Sama-sama 12.',v:{t:'two',a:[3,4],b:[4,3]},e:`3 ${X} 4 = 4 ${X} 3`},
+  {g:'Loyang',s:'Kuenya dipindah ke satu loyang. Ada 3 baris isi 4.',v:V(3,4,{slow:1}),e:`3 ${X} 4`},
+  {g:'Putar',s:'Loyangnya diputar. Sekarang 4 baris isi 3. Kuenya tidak bertambah dan tidak berkurang.',v:V(3,4,{rot:1}),e:`4 ${X} 3`},
+  {g:'Coba',s:'Loyang ini 5 baris isi 2. Kalau diputar jadi 2 baris isi berapa?',v:V(5,2),q:Q(`5 ${X} 2 = 2 ${X} _`,5,'Angkanya sama, cuma bertukar tempat.')},
+  {g:'Coba',s:'2 kali 8 itu 16. Kalau 8 kali 2 berapa?',v:V(2,8,{rot:1}),q:Q(`8 ${X} 2 = _`,16,'Dibalik pun hasilnya sama.')},
+  {g:'Ingat',s:'Jadi, hafal satu soal, dapat dua soal.',v:V(6,7,{rot:1}),e:`6 ${X} 7 = 7 ${X} 6`},
+  {end:1,g:'Selesai',v:V(3,4),s:'Selesai! Dibalik pun hasilnya sama.'}];
+ const n=T[S.t].n,[a,b]=T[S.t].ex,w=trik(n,a).why;
+ return[{g:T[S.t].h,s:INTRO[n],v:V(n,a),e:T[S.t].h},lihat(n,a),
+  ...(n>2&&n!==10?[{g:'Tebak',s:'Kira-kira semuanya ada berapa kue? Ketik tebakanmu. Tidak harus tepat.',v:V(n,a),guess:1,q:Q('Kira-kira _',null)}]:[]),
+  ...tr(n,a),...(w?[{g:'Kenapa',...w}]:[]),ucap(n,a,S.guess),balik(n,a),
+  {...lihat(n,b),g:'Contoh kedua'},...tr(n,b),ucap(n,b),...(n!==b?[balik(n,b)]:[]),
+  {chant:n,g:'Hafalkan',s:'Dengarkan semuanya, lalu coba jawab sebelum narator menjawab.'},
+  {end:1,g:'Selesai',v:V(n,a),e:T[S.t].h,s:`Selesai! Kamu sudah belajar trik kali ${n}.`}];
+}
+/* ---------- soal tes ---------- */
+const rnd=n=>Math.floor(Math.random()*n), shuf=a=>{for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fk=(n,b)=>Math.min(n,b)+'x'+Math.max(n,b);
+const ask=(n,b)=>({p:`${n} ${X} ${b} = _`,a:n*b,f:[n,b]});
+function makeTest(t){
+ if(t==='arti'){const c=[];for(let n=2;n<6;n++)for(let e=2;e<6;e++)c.push([n,e]);return shuf(c).slice(0,8).map(([n,e],i)=>{const v={t:'pl',n,e},x={n,e};
+  return i%3===0?{p:`${Array(n).fill(e).join(' + ')} = _ ${X} ${e}`,a:n,v,x,k:`Ada ${n} angka ${e}, jadi ${n} ${X} ${e}.`}:i%3===1?{p:`${n} ${X} ${e} = _`,a:n*e,v,x,k:`${Array(n).fill(e).join(' + ')} = ${n*e}.`}:{p:`${n} ${X} ${e} = _ piring isi ${e}`,a:n,x,k:`Angka depan banyaknya piring: ${n} piring isi ${e}.`}})}
+ if(t==='balik'){const c=[];for(let n=2;n<11;n++)for(let e=2;e<n;e++)c.push(rnd(2)?[n,e]:[e,n]);return shuf(c).slice(0,8).map(([n,e],i)=>i%2?{p:`${n} ${X} ${e} = ${e} ${X} _`,a:n,x:{n,e},k:`${n} ${X} ${e} sama dengan ${e} ${X} ${n}.`}:{p:`${n} ${X} ${e} = ${n*e}<br>${e} ${X} ${n} = _`,a:n*e,x:{n,e},k:`Dibalik pun hasilnya sama, ${n*e}.`})}
+ const n=T[t].n;return shuf([1,2,3,4,5,6,7,8,9,10]).map((b,i)=>i%3===2?ask(b,n):ask(n,b));
+}
+function makeMix(tb,c){
+ const m=new Map();for(const n of tb)for(let b=1;b<11;b++)m.set(fk(n,b),[n,b]);
+ let pool=[],out=[];const wt=k=>(4-(P.f[k]||0))*(/^(6x6|6x7|7x7|7x8|6x8)$/.test(k)?1.8:/^1x|x10$/.test(k)?.5:1);
+ while(out.length<c){if(!pool.length)pool=[...m.keys()];let s=pool.reduce((a,k)=>a+wt(k),0)*Math.random(),i=0;while(i<pool.length-1&&(s-=wt(pool[i]))>0)i++;const[n,b]=m.get(pool.splice(i,1)[0]);out.push(rnd(2)?ask(n,b):ask(b,n))}
+ return out;
+}
+/* ---------- simpanan ---------- */
+let P={learn:{},star:{},f:{},set:{voice:1,music:1,slow:0}},S={v:'home'};
+const okP=d=>d&&typeof d==='object'?{learn:d.learn||{},star:d.star||{},f:d.f||{},set:{...P.set,...d.set}}:P;
+try{P=okP(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
+/* ---------- suara ---------- */
+const W=['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+const tb=n=>n<12?W[n]:n<20?W[n-10]+' belas':n<100?W[n/10|0]+' puluh'+(n%10?' '+W[n%10]:''):n<200?'seratus'+(n%100?' '+tb(n%100):''):W[n/100|0]+' ratus'+(n%100?' '+tb(n%100):'');
+const kata=t=>t.replace(/<br>/g,'. ').replace(/×/g,' kali ').replace(/−/g,' kurang ').replace(/\+/g,' tambah ').replace(/= *_/g,' berapa').replace(/_/g,' berapa ').replace(/=/g,' sama dengan ').replace(/\d+/g,d=>tb(+d)).replace(/ +/g,' ');
+const syn=window.speechSynthesis;let voice=null,vst='wait',tok=0,cur=null,dead=0;
+function voices(){if(!syn||!window.SpeechSynthesisUtterance){vst='none';return}
+ const a=syn.getVoices(),l=a.filter(v=>/^(id|in)([-_]|$)/i.test(v.lang)||/indonesia/i.test(v.name));
+ voice=l.find(v=>/google|natural|online/i.test(v.name))||l[0]||null;vst=voice?'ok':a.length?'noid':'wait'}
+voices();if(syn){syn.onvoiceschanged=()=>{voices();note()};setTimeout(()=>{voices();note()},1500)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const canTalk=()=>P.set.voice&&(vst==='ok'||vst==='wait')&&dead<2;
+function hush(){tok++;if(syn)try{syn.cancel()}catch{}duck(0)}
+const one=t=>new Promise(res=>{let u;try{u=cur=new SpeechSynthesisUtterance(t)}catch{return res(0)}
+ u.lang='id-ID';if(voice)u.voice=voice;u.rate=P.set.slow?.72:.92;u.pitch=1.06;let on=0,fin=0;const end=()=>{if(!fin){fin=1;res(on)}};
+ u.onstart=()=>{on=1;dead=0};u.onend=()=>{on=1;end()};u.onerror=end;
+ setTimeout(()=>{if(!on&&!fin&&!syn.speaking){dead++;note();end()}},3000);setTimeout(end,3500+t.length*150);
+ try{syn.speak(u);syn.resume()}catch{end()}});
+/* true bila selesai tanpa dipotong */
+async function speak(t){hush();const my=tok;if(!canTalk()){await wait(Math.min(1500,300+t.length*18));return my===tok}
+ duck(1);await wait(70);for(const p of kata(t).match(/[^.!?]+[.!?]*/g)||[]){if(my!==tok)return false;if(p.trim())await one(p.trim())}
+ if(my===tok)duck(0);return my===tok}
+let ac=null,mg=null,mt=0,mi=0;
+function audio(){if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=0;mg.connect(ac.destination)}catch{ac=null}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function note1(f,t,d,g,type,out){const o=ac.createOscillator(),k=ac.createGain();o.type=type;o.frequency.value=f;k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(g,t+.015);k.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(k).connect(out);o.start(t);o.stop(t+d+.05)}
+function sfx(k){if(!audio())return;const t=ac.currentTime,o=ac.destination;if(k==='ok'){note1(660,t,.18,.16,'triangle',o);note1(990,t+.1,.35,.16,'triangle',o)}else if(k==='no')note1(196,t,.28,.14,'triangle',o);else if(k==='win')[523,659,784,1047].forEach((f,i)=>note1(f,t+i*.12,.4,.15,'triangle',o));else note1(420,t,.05,.05,'sine',o)}
+/* musik latar: kotak musik pelan, berhenti saat narator menunggu jawaban */
+const MEL=[72,0,76,79,0,76,74,0,69,0,72,76,0,74,72,0,67,0,72,74,0,76,79,0,81,79,76,0,74,0,72,0],BAS=[48,45,43,48];let talk=0,asking=0;
+function mvol(){if(mg)mg.gain.setTargetAtTime(P.set.music&&S.v==='lesson'&&!asking?(talk?.12:.4):0,ac.currentTime,.25)}
+function duck(x){talk=x;mvol()}
+const hz=m=>440*2**((m-69)/12);
+setInterval(()=>{if(!ac||!mg||ac.state!=='running'||document.hidden||S.v!=='lesson'||!P.set.music)return;const t=ac.currentTime+.03,m=MEL[mi%32];if(m)note1(hz(m),t,.9,.13,'sine',mg);if(mi%8===0)note1(hz(BAS[(mi/8|0)%4]),t,1.8,.12,'triangle',mg);mi++},340);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+/* ---------- gambar ---------- */
+let pv=null;
+function traySvg(v){const m=Math.max(v.r+(v.ghost||0),v.c),R=v.r+(v.ghost||0),z=100,p=26,w=v.c*z+2*p,h=R*z+2*p,s=m*z+2*p+10,x=(s-w)/2,y=(s-h)/2;let g='';
+ for(let i=0;i<R;i++)for(let j=0;j<v.c;j++){const pk=v.split!=null?i>=v.split:v.pair?(i>>1)%2:0,old=i<(v.from||0),dl=old?0:v.slow?i*.28+j*.02:(i-(v.from||0))*.05+j*.015;
+  g+=`<g transform="translate(${x+p+z*(j+.5)} ${y+p+z*(i+.5)}) scale(1.08)"${i>=v.r?' class="gh"':''}><g${old?'':` class="ck" style="animation-delay:${dl.toFixed(2)}s"`}><use href="#${pk?'cp':'ck'}"/></g></g>`}
+ return`<svg viewBox="0 0 ${s} ${s}" role="img" aria-label="Loyang ${v.r} baris isi ${v.c} kue"><g class="rot"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="34" fill="#0F6E63"/><rect x="${x+11}" y="${y+11}" width="${w-22}" height="${h-22}" rx="25" fill="#17887A"/>${g}</g></svg>`}
+function plate(e){let g='';for(let i=0;i<e;i++){const a=Math.PI*2*i/e-(e===4?Math.PI/4:Math.PI/2),d=e===1?0:e===5?50:42;g+=`<g transform="translate(${100+d*Math.cos(a)} ${100+d*Math.sin(a)}) scale(${e===5?.66:.76})"><g class="ck" style="animation-delay:${(i*.07).toFixed(2)}s"><use href="#ck"/></g></g>`}
+ return`<svg viewBox="0 0 200 206" aria-hidden="true"><circle cx="100" cy="106" r="96" fill="#3B1D1A" opacity=".18"/><circle cx="100" cy="100" r="96" fill="#fff" stroke="#0F6E63" stroke-width="5"/><circle cx="100" cy="100" r="80" fill="none" stroke="#CDEBE3" stroke-width="4"/>${g}</svg>`}
+const plates=(n,e)=>`<div class="plates" role="img" aria-label="${n} piring isi ${e} kue">${Array(n).fill(plate(e)).join('+')}</div>`;
+let turned=false;
+function capt(){const v=pv;if(!v||v.t!=='tray'){return}const a=turned?v.c:v.r,b=turned?v.r:v.c;$('cap').textContent=v.pair?`2 baris isi 5 jadi 1 puluhan`:v.ghost?`${v.r+v.ghost} baris isi ${v.c}, diambil ${v.ghost} baris`:`${a} baris, tiap baris ${b} kue`}
+function setVis(v){
+ const same=pv&&v&&JSON.stringify({...pv,rot:0,slow:0,from:0})===JSON.stringify({...v,rot:0,slow:0,from:0})&&!v.slow;
+ $('visb').classList.toggle('off',!v);
+ if(!same){turned=false;pv=v;$('pic').innerHTML=!v?'<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#ck" transform="translate(100 100) scale(1.5)"/></svg>':v.t==='tray'?traySvg(v):v.t==='pl'?plates(v.n,v.e):v.t==='two'?`<div class="two">${plates(...v.a)}${plates(...v.b)}</div>`:'';
+  $('cap').textContent=!v?'':v.t==='pl'?`${v.n} piring, tiap piring ${v.e} kue`:v.t==='two'?`${v.a[0]} piring isi ${v.a[1]}, dan ${v.b[0]} piring isi ${v.b[1]}`:''}
+ pv=v;
+ if(v&&v.t==='tray'){if(!!v.rot!==turned)setTimeout(()=>{if(pv===v)turn(!!v.rot)},same?60:700);capt()}
+}
+function turn(x){turned=x;const g=$('pic').querySelector('.rot');if(g)g.setAttribute('class','rot '+(x?'on':'bk'));capt()}
+/* ---------- layar main ---------- */
+let inp='',tries=0,lock=0,sc=[],Qn=null,last='';
+const stars=n=>`<div class="stars" role="img" aria-label="${n} dari 3 bintang">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=n?'on':''}"><use href="#st"/></svg>`).join('')}</div>`;
+const eqH=(p,c='')=>`<div class="eq ${p.replace(/<br>/,'').length>19?'sm':''} ${c}">${p.split('<br>').map(l=>`<span style="display:inline-flex;align-items:center;gap:.28em;flex-wrap:wrap">${l.split('_').map(x=>x.trim()?`<span>${x.trim()}</span>`:'').join('<span class="box" id="box"></span>')}</span>`).join('<span style="flex-basis:100%;height:0"></span>')}</div>`;
+const padH=()=>`<div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button class="del" data-d="x">Hapus</button><button class="go" data-d="ok">Jawab</button></div>`;
+const digs=d=>d?`<div class="dg" aria-hidden="true">${d.map(x=>x===''?'<span class="e"></span>':`<span>${x}</span>`).join('')}</div>`:'';
+function fb(t,bad){const f=$('fb');if(f){f.textContent=t;f.className='fb'+(bad?' bad':'')}}
+function show(b){const x=$('box');if(x){x.textContent=inp;x.className='box'+(b?' '+b:'')}}
+function key(d){if(!Qn||lock)return;audio();
+ if(d==='ok')return check();
+ if(d==='x')inp=inp.slice(0,-1);else if(inp.length<3)inp=inp==='0'?d:inp+d;sfx('t');show()}
+document.addEventListener('keydown',e=>{if(S.v!=='lesson'&&S.v!=='test'||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(Qn){if(/^\d$/.test(e.key)){e.preventDefault();key(e.key)}else if(e.key==='Backspace'){e.preventDefault();key('x')}else if(e.key==='Enter'){const a=document.activeElement;if(a&&a.tagName==='BUTTON'&&!a.closest('.pad'))return;e.preventDefault();key('ok')}}
+ else if(e.key==='Enter'&&document.activeElement===document.body){const m=$('panel').querySelector('.main');if(m)m.click()}});
+const PRA=['Benar!','Tepat!','Betul!','Bagus!'];let pi=0;
+function view(id){for(const i of['home','play','page'])$(i).hidden=i!==id}
+function go(s){hush();document.activeElement?.blur?.();S=s;inp='';tries=0;lock=0;Qn=null;render();scrollTo(0,0)}
+function render(){asking=0;if(S.v==='home'){view('home');home()}else if(S.v==='lesson'){view('play');sc=scenes(S);scene()}else if(S.v==='test'){view('play');quiz()}else if(S.v==='mix'){view('page');mix()}else{view('page');result()}mvol()}
+function toolbar(a){$('tools').innerHTML=a.map(([k,t])=>`<button data-k="${k}" aria-label="${t}" title="${t}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${k}"/></svg><span>${t}</span></button>`).join('')}
+
+function scene(){
+ const c=sc[S.i],Tt=S.k==='fact'?`${S.n} ${X} ${S.b}`:T[S.t].h;inp='';tries=0;lock=0;
+ $('ttl').textContent=`Belajar: ${Tt}`;$('prog').style.width=100*(S.i+1)/sc.length+'%';$('cnt').textContent=`${S.i+1} / ${sc.length}`;
+ Qn=c.q||null;asking=!!c.q;mvol();
+ if(c.chant)return chant(c);
+ setVis(c.v);toolbar([['say','Ulangi suara'],...(c.v&&c.v.t==='tray'?[['rot','Putar loyang']]:[]),...(S.i?[['back','Mundur']]:[])]);
+ let h=`<span class="tag">${c.g}</span>`;
+ if(c.end){
+  const n=S.k==='fact'?S.n:T[S.t].n;if(S.k!=='fact'&&!P.learn[S.t]){P.learn[S.t]=1;save()}
+  h+=(c.e?`<div class="eq lg">${c.e}</div>`:'')+`<p class="say" aria-live="polite">${c.s}</p>`+(n?`<p>Pilih angka lain untuk dilihat triknya, kali ${n}:</p><div class="chips">${[1,2,3,4,5,6,7,8,9,10].map(b=>`<button data-f="${n},${b}">${b}</button>`).join('')}</div>`:'')+`<div class="btns"><button class="main big" data-t="${n?'k'+n:S.t}">Tes ${n?'kali '+n:T[S.t].h.toLowerCase()}</button><button class="big" data-k="home">Ke daftar materi</button></div>`;
+ }else{
+  h+=`<p class="say" aria-live="polite">${c.s}</p>${digs(c.d)}`;
+  h+=c.q?eqH(c.q.p)+`<p class="fb" id="fb" aria-live="polite"></p>`+padH():(c.e?`<div class="eq ${c.big||c.e.length<8?'lg':''}">${c.e}</div>`:'')+(c.sm?`<div class="eq sm">${c.sm}</div>`:'')+`<button class="main big" data-k="next">Lanjut</button>`;
+ }
+ $('panel').innerHTML=h;$('panel').scrollTop=0;last=c.y||c.s;speak(last);
+}
+function next(){if(S.i<sc.length-1){hush();S.i++;scene()}}
+function chant(c){pv=null;const n=c.chant;$('visb').classList.remove('off');$('pic').innerHTML=`<div class="chant">${[1,2,3,4,5,6,7,8,9,10].map(b=>`<button data-c="${b}">${n} ${X} ${b} = <i>${n*b}</i></button>`).join('')}</div>`;$('cap').textContent='Ketuk satu baris untuk mendengarnya';toolbar([]);
+ $('panel').innerHTML=`<span class="tag">${c.g}</span><p class="say" aria-live="polite">${c.s}</p><div class="btns"><button class="dark" data-k="c1">Dengarkan semua</button><button class="dark" data-k="c2">Jawab sebelum narator</button></div><div class="btns"><button class="big" data-k="stop">Berhenti</button><button class="main big" data-k="next" style="flex:1">Lanjut</button></div>`;last=c.s;speak(c.s)}
+const cl=b=>$('pic').querySelector(`[data-c="${b}"]`);
+function clr(){document.querySelectorAll('.chant button').forEach(x=>x.className='')}
+async function sing(mode){const n=sc[S.i].chant;clr();if(mode===2)document.querySelectorAll('.chant button').forEach(x=>x.className='hid');
+ hush();for(let b=1;b<11;b++){const e=cl(b);if(!e)return;e.classList.add('on');
+  if(mode===2){if(!await speak(`${n} kali ${b}`)){clr();return}const my=tok;await wait(P.set.slow?3200:2200);if(my!==tok||!e.isConnected){clr();return}e.classList.remove('hid');if(!await speak(`${n*b}`)){clr();return}}
+  else if(!await speak(`${n} kali ${b}, ${n*b}`)){clr();return}
+  const my=tok;await wait(250);if(my!==tok)return clr();e.classList.remove('on')}}
+
+async function check(){
+ if(!inp)return fb('Ketik dulu jawabannya, ya.',1);
+ const g=+inp;
+ if(S.v==='test')return checkTest(g);
+ const c=sc[S.i],at=S.i;
+ if(c.guess){lock=1;S.guess=g;sc=scenes(S);show('ok');fb('Tebakanmu dicatat. Ayo kita cek.');await speak('Tebakanmu dicatat. Ayo kita cek.');if(S.v==='lesson'&&S.i===at&&lock)next();return}
+ if(g===c.q.a){lock=1;show('ok');sfx('ok');const p=PRA[pi++%4];fb(p);await speak(p);await wait(250);if(S.v==='lesson'&&S.i===at&&lock)next();return}
+ tries++;sfx('no');inp='';show('no');
+ const m=tries<2?`Belum tepat. ${c.q.h}`:`Jawabannya ${c.q.a}. Ketik ${c.q.a}, ya.`;fb(m,1);last=m;speak(m);
+}
+/* ---------- tes ---------- */
+function startTest(t,qs,tr){go({v:'test',t,tr:tr?1:0,title:`${tr?'Latihan':'Tes'}: ${t?T[t].h:'campuran'}`,q:qs.map(x=>({...x})),i:0,base:qs.length,res:[]})}
+function quiz(){
+ const q=S.q[S.i];inp='';lock=0;tries=S.fix?1:0;Qn=q;asking=1;
+ $('ttl').textContent=S.title;$('prog').style.width=100*S.i/S.q.length+'%';$('cnt').textContent=q.again?'Ulangan':`${Math.min(S.res.length+1,S.base)} / ${S.base}`;
+ setVis(q.v||null);if(!q.v)$('cap').textContent='';toolbar([['say','Ulangi suara'],...(q.f?[['help','Lihat kue']]:[])]);
+ $('panel').innerHTML=(q.again?'<span class="tag" style="display:block">Soal ini tadi belum tepat. Coba lagi.</span>':'')+eqH(q.p,q.p.length<14?'lg':'')+`<p class="fb" id="fb" aria-live="polite"></p>`+padH();
+ last=q.p;if(S.fix)fixed(q);else speak(q.p);
+}
+const why=q=>q.f?trik(...q.f).sum:q.k;
+function fixed(q){setVis(q.f?V(...q.f):{t:'pl',n:Math.min(q.x.n,10),e:q.x.e});if(!q.f&&(q.x.n>5||q.x.e>5))setVis(V(q.x.n,q.x.e));fb(`Jawabannya ${q.a}. ${why(q)} Ketik ${q.a} untuk lanjut.`,1);last=`Jawabannya ${q.a}. ${why(q)}`;speak(last)}
+async function checkTest(g){
+ const q=S.q[S.i],at=S.i;
+ if(g===q.a){lock=1;show('ok');sfx('ok');
+  if(!S.fix){const p=q.help?'Benar, dibantu kue.':PRA[pi++%4];fb(p);if(!q.again)S.res.push({p:q.p,a:q.a,ok:!q.help,f:q.f,x:q.x});
+   if(q.f&&!q.help&&!q.again){const k=fk(...q.f);P.f[k]=Math.min(3,(P.f[k]||0)+1);save()}await speak(p)}else fb('Betul. Soal ini akan muncul lagi nanti.');
+  await wait(S.fix?700:200);if(S.v!=='test'||S.i!==at||!lock)return;S.fix=0;S.i++;hush();if(S.i>=S.q.length)finish();else quiz();return}
+ sfx('no');inp='';show('no');
+ if(!S.fix){S.fix=1;if(!q.again){S.res.push({p:q.p,a:q.a,ok:false,f:q.f,x:q.x});if(q.f){P.f[fk(...q.f)]=0;save()}}
+  if((q.n||0)<2){const{v,help,...r}=q;S.q.splice(Math.min(S.q.length,S.i+3),0,{...r,...(q.x&&v?{v}:{}),again:1,n:(q.n||0)+1})}}
+ fixed(q)}
+function finish(){const ok=S.res.filter(r=>r.ok).length,n=S.res.length,st=ok===n?3:ok/n>=.8?2:ok/n>=.6?1:0;
+ if(S.t&&!S.tr)P.star[S.t]=Math.max(P.star[S.t]??0,st);save();sfx(st>1?'win':'ok');go({v:'result',t:S.t,title:S.title,res:S.res,ok,st})}
+function result(){
+ const bad=S.res.filter(r=>!r.ok),nx=nextUp();
+ $('phd').innerHTML=stars(S.st)+`<h1>${S.ok} dari ${S.res.length} benar</h1><p>${S.st===3?'Semuanya tepat. Hebat!':S.st===2?'Bagus sekali. Tinggal sedikit lagi.':S.st===1?'Sudah lumayan. Latih lagi yang di bawah ini.':'Tidak apa-apa. Lihat triknya lagi, lalu coba sekali lagi.'}</p>`;
+ $('pbd').innerHTML=`<div class="btns">${bad.length?'<button class="main big" data-r="bad">Latih yang belum tepat</button>':''}${nx&&S.st>1?`<button class="${bad.length?'':'main '}big" data-r="next">${nl(nx)}</button>`:''}<button class="big" data-r="again">Ulangi tes</button><button class="big" data-r="home">Ke daftar materi</button></div>`
+ +(bad.length?`<h2>Yang perlu dilatih</h2><div class="wr">${bad.map((r,i)=>`<button data-b="${i}"><b>${r.p.split('<br>').pop().replace('_',r.a)}</b><span>${r.f?trik(...r.f).sum+' Ketuk untuk belajar triknya.':'Ketuk untuk belajar lagi.'}</span></button>`).join('')}</div>`:'');
+ speak(`${S.ok} benar dari ${S.res.length} soal.`)}
+$('pbd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();const bad=S.res?S.res.filter(r=>!r.ok):[];
+ if(b.dataset.b){const r=bad[b.dataset.b];r.f?go({v:'lesson',k:'fact',n:r.f[0],b:r.f[1],i:0}):go({v:'lesson',t:S.t,i:0})}
+ else if(b.dataset.r==='bad'){const l=bad.filter(r=>r.f).map(r=>ask(...r.f));startTest(S.t,l.length?shuf(l):makeTest(S.t),1)}
+ else if(b.dataset.r==='again'){S.t?startTest(S.t,makeTest(S.t)):go({v:'mix'})}
+ else if(b.dataset.r==='next')goNext();else if(b.dataset.r==='home')go({v:'home'});
+ else if(b.dataset.m){const m=+b.dataset.m,a=S.tb;S.tb=a.includes(m)?a.filter(x=>x!==m):[...a,m];mix()}
+ else if(b.dataset.a){S.tb=b.dataset.a==='all'?[1,2,3,4,5,6,7,8,9,10]:[];mix()}
+ else if(b.dataset.n){S.c=+b.dataset.n;mix()}
+ else if(b.dataset.go&&S.tb.length)startTest('',makeMix(S.tb,S.c))});
+function mix(){S.tb??=((l=>l.length>1?l:[1,2,3,4,5,6,7,8,9,10])(ORD.filter(t=>T[t].n&&P.learn[t]).map(t=>T[t].n)));S.c??=10;
+ $('phd').innerHTML='<h1>Tes campuran</h1><p>Pilih angkanya. Soal yang belum hafal akan lebih sering keluar.</p>';
+ $('pbd').innerHTML=`<h2>Kali berapa saja?</h2><div class="chips sel">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-m="${n}" aria-pressed="${S.tb.includes(n)}">${n}</button>`).join('')}</div><div class="btns"><button data-a="all">Pilih semua</button><button data-a="no">Kosongkan</button></div><h2>Berapa soal?</h2><div class="btns">${[10,20,30].map(n=>`<button data-n="${n}" aria-pressed="${S.c===n}">${n} soal</button>`).join('')}</div><div class="btns"><button class="main big" data-go="1" ${S.tb.length?'':'disabled style="opacity:.5"'}>Mulai tes</button><button class="big" data-r="home">Ke daftar materi</button></div>`}
+/* ---------- beranda ---------- */
+function nextUp(){for(const t of ORD){if(!P.learn[t])return[t,'l'];if((P.star[t]??0)<2)return[t,'t']}return null}
+const nl=x=>'Lanjut: '+(x[1]==='t'?'tes '+T[x[0]].h.toLowerCase():T[x[0]].h);
+function goNext(){const n=nextUp();if(!n)go({v:'mix'});else n[1]==='l'?go({v:'lesson',t:n[0],i:0}):startTest(n[0],makeTest(n[0]))}
+function note(){const m=vst==='none'?'Aplikasi ini tidak punya suara bawaan. Buka halaman ini di Chrome atau Safari supaya naratornya terdengar. Teksnya tetap bisa dibaca.':vst==='noid'?'Suara Bahasa Indonesia belum terpasang di perangkat ini. Tambahkan lewat pengaturan text-to-speech, atau buka di Chrome. Teksnya tetap bisa dibaca.':dead>1?'Suara narator tidak keluar di sini. Coba buka halaman ini di Chrome atau Safari.':'';$('vnote').hidden=!m;$('vtxt').textContent=m}
+function home(){
+ const nx=nextUp(),any=Object.keys(P.learn).length;$('bNext').textContent=!nx?'Tes campuran lagi':any?nl(nx):'Mulai belajar';$('bMix').hidden=!nx;note();
+ $('path').innerHTML=BAB.map(([a,b,l],i)=>`<div class="band b${i+1}"><div class="wrap"><div><h2>${a}</h2><p>${b}</p></div><div class="cards">${l.map(t=>`<article class="card${nx&&nx[0]===t?' next':''}"><div class="num" aria-hidden="true">${T[t].sym}</div><div><h3>${T[t].h}</h3><p>${T[t].s}</p>${stars(P.star[t]??0)}</div><div class="btns"><button class="main" data-l="${t}">Belajar</button><button data-t="${t}">Tes</button></div></article>`).join('')}</div></div></div>`).join('');
+ let m='<b>×</b>';for(let j=1;j<11;j++)m+=`<b>${j}</b>`;for(let i=1;i<11;i++){m+=`<b>${i}</b>`;for(let j=1;j<11;j++){const l=P.f[fk(i,j)]||0;m+=`<button class="l${l}" data-f="${i},${j}" aria-label="${i} kali ${j}${l?', '+i*j:''}">${l?i*j:''}</button>`}}$('map').innerHTML=m;sets()}
+let arm=0;
+function sets(){$('setrow').innerHTML=`<button data-s="voice" aria-pressed="${!!P.set.voice}">Narator ${P.set.voice?'nyala':'mati'}</button><button data-s="slow" aria-pressed="${!!P.set.slow}">Bicara ${P.set.slow?'pelan':'biasa'}</button><button data-s="music" aria-pressed="${!!P.set.music}">Musik ${P.set.music?'nyala':'mati'}</button><button data-s="try">Coba suara</button><button data-s="reset">${arm?'Yakin? Ketuk lagi untuk menghapus':'Hapus kemajuan'}</button>`}
+$('setrow').addEventListener('click',async e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;audio();
+ if(k==='try'){dead=0;$('setmsg').textContent='Mencoba suara…';const c=canTalk();await speak('Halo! Ayo belajar perkalian. 7 × 8 = 56.');$('setmsg').textContent=!P.set.voice?'Narator sedang dimatikan.':!c||dead?'Suara tidak keluar di sini. Buka halaman ini di Chrome atau Safari.':`Memakai suara: ${voice?voice.name:'bawaan perangkat'}.`;return}
+ if(k==='reset'){if(!arm){arm=1;sets();setTimeout(()=>{if(arm){arm=0;sets()}},4000);return}arm=0;P={learn:{},star:{},f:{},set:P.set};save();home();$('setmsg').textContent='Kemajuan sudah dihapus.';return}
+ P.set[k]=P.set[k]?0:1;hush();save();sets();mvol()});
+$('bNext').onclick=()=>{audio();goNext()};$('bMix').onclick=()=>{audio();go({v:'mix'})};$('bOut').onclick=()=>go({v:'home'});
+$('home').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;audio();if(d.l)go({v:'lesson',t:d.l,i:0});else if(d.t)startTest(d.t,makeTest(d.t));else if(d.f){const[n,k]=d.f.split(',').map(Number);go({v:'lesson',k:'fact',n,b:k,i:0})}});
+$('play').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;audio();
+ if(e.detail)b.blur();if(d.d)key(d.d);else if(d.c){clr();b.className='on';speak(`${sc[S.i].chant} kali ${d.c}, ${sc[S.i].chant*d.c}`).then(()=>{b.className=''})}
+ else if(d.f){const[n,k]=d.f.split(',').map(Number);go({v:'lesson',k:'fact',n,b:k,i:0})}else if(d.t)startTest(d.t,makeTest(d.t));
+ else if(d.k==='next')next();else if(d.k==='back'){hush();S.i--;pv=null;scene()}else if(d.k==='say')speak(last);else if(d.k==='rot')turn(!turned);else if(d.k==='home')go({v:'home'});
+ else if(d.k==='c1')sing(1);else if(d.k==='c2')sing(2);else if(d.k==='stop'){hush();clr()}
+ else if(d.k==='help'){const q=S.q[S.i];q.help=1;setVis(V(...q.f,{slow:1}));fb('Dibantu kue. Soal ini tidak dihitung nilainya.');b.hidden=true}});
+/* ---------- mulai ---------- */
+const H=window.claude?.hot;H?.snapshot?.(()=>({S,P}));
+const boot=d=>{if(d&&d.S&&d.P){P=okP(d.P);S=d.S}render()};
+H?.ready?H.ready(boot):boot(H?.data);
+}
+</script>
+</body>
+</html>
