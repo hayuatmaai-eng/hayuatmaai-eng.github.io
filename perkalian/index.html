@@ -51,7 +51,7 @@ button.dark{background:var(--teal);border-color:var(--teal);color:#FFF7E6}
 .hero .main{background:#FFF7E6;color:var(--rasp);font-size:20px;padding:13px 26px}
 .hero .ghost{background:transparent;color:#FFF7E6}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
-@media(max-width:640px){.hero .wrap{grid-template-columns:minmax(0,1fr) 38%;gap:8px;min-height:0}.hero .txt{padding:28px 0}.hero p{font-size:17px}.hero .txt{grid-column:1/-1;grid-row:1;position:relative}.hero svg{grid-column:2;grid-row:1;align-self:start;margin:14px -40px 0 0;width:130%}.hero h1{font-size:42px;max-width:62%}.hero p{max-width:60%;margin:12px 0 20px}.hero .main{font-size:18px;padding:12px 20px}.hero .ghost{padding:12px 14px}}
+@media(max-width:640px){.hero .wrap{grid-template-columns:minmax(0,1fr) 38%;gap:8px;min-height:0}.hero .txt{padding:28px 0}.hero p{font-size:17px}.hero .txt{grid-column:1/-1;grid-row:1;position:relative}.hero svg{grid-column:2;grid-row:1;align-self:start;margin:14px -40px 0 0;width:130%}.hero h1{font-size:42px;max-width:62%}.hero p{max-width:60%;margin:12px 0 20px}.hero .main{font-size:18px;padding:12px 20px}.hero .ghost{padding:12px 14px;background:#A51C4C}}
 </style>
 <header class="hero"><div class="wrap">
 <div class="txt"><h1>Toko Kue Perkalian</h1><p>Belajar perkalian 1–10 lewat kue di loyang, trik, dan suara. Ikuti urutannya, atau pilih sendiri.</p>
@@ -204,7 +204,7 @@ footer{padding:22px 0 36px;color:var(--soft);font:600 18px var(--hd)}
 #gban{position:absolute;left:0;right:0;top:17%;text-align:center;font:700 clamp(38px,8vw,72px)/1 var(--hd);opacity:0;pointer-events:none;text-shadow:0 4px 0 #0008,0 0 30px #000}
 #gban.go{animation:ban 2s ease-out}
 @keyframes ban{0%{opacity:0;transform:scale(1.6)}18%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
-#ttlg{position:absolute;left:0;right:0;top:0;padding:20px 24px;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#ttlg{z-index:5;position:absolute;left:0;right:0;top:0;padding:20px 24px;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;pointer-events:none}
 #ttlg h1{font-size:clamp(40px,8vw,84px);font-weight:700;line-height:.95;text-shadow:0 3px 0 #0007,0 0 40px #000a}
 #ttlg button{pointer-events:auto;background:#10182ce0;color:#fff;border-color:#ffffff66}
 #gload{position:absolute;inset:0;display:grid;place-items:center;background:#05070d;font:600 22px var(--hd)}
